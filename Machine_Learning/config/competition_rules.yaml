@@ -1,0 +1,45 @@
+# ============================================================
+# competition_rules.yaml
+# PENTING: JANGAN mengarang aturan. Semua nilai di bawah = TODO
+# sampai rulebook resmi diberikan & diverifikasi.
+# Sistem TIDAK BOLEH mengklaim "compliant" selama masih ada TODO.
+# ============================================================
+
+competition:
+  name: null                 # TODO (mis. "Shell Eco Marathon" — belum dikonfirmasi)
+  class: null                # TODO (Prototype / UrbanConcept / dll)
+  season_year: null          # TODO
+
+  # Batasan lintasan & waktu
+  track_length_m: null       # TODO
+  laps_required: null        # TODO
+  maximum_time_s: null       # TODO (batas waktu penyelesaian)
+  minimum_average_speed_mps: null  # TODO (banyak kompetisi hemat energi mensyaratkan ini)
+
+  # Batasan energi
+  maximum_energy_wh: null    # TODO
+  energy_metric: null        # TODO (mis. km/kWh, Wh/km, dll)
+
+  # Batasan kendaraan / keselamatan
+  max_speed_mps: null        # TODO
+  autonomous_required: null  # TODO (true/false)
+  safety_constraints:
+    max_battery_current_a: null   # TODO
+    max_motor_current_a: null     # TODO
+    min_battery_voltage_v: null   # TODO
+    max_battery_voltage_v: null   # TODO
+    thermal_limit_c: null         # TODO (jika sensor suhu dipakai)
+
+# Prioritas saat konflik (TETAP, tidak boleh diubah oleh optimizer):
+# Safety > Rulebook > Vehicle feasibility > Completion time > Energy efficiency > ML complexity
+priority_order:
+  - safety
+  - rulebook_compliance
+  - vehicle_feasibility
+  - completion_time
+  - energy_efficiency
+  - ml_prediction_complexity
+
+status:
+  verified: false            # WAJIB false sampai rulebook diverifikasi manusia
+  notes: "Placeholder — isi dari rulebook resmi, lalu set verified: true."

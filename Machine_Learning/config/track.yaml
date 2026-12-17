@@ -1,0 +1,43 @@
+# ============================================================
+# Parameter lintasan & lomba untuk optimasi strategi.
+# SEMUA NILAI = ASUMSI sampai diisi dari rulebook resmi
+# (lihat competition_rules.yaml). Ganti sebelum dipakai lomba.
+# ============================================================
+
+# Lintasan yang dikenali dari centroid GPS data latih (nama dari nama file log).
+# Run di luar radius semua lintasan → track_id "unknown".
+known_tracks:
+  pocan: {lat: -7.3500, lon: 112.7894, radius_m: 1500}
+  ppns:  {lat: -7.2763, lon: 112.7955, radius_m: 1500}
+  gbt:   {lat: -7.2272, lon: 112.6205, radius_m: 1500}
+
+track:
+  # Parameter coast (hambatan) diambil dari fit lintasan ini bila datanya cukup, kalau tidak pakai gabungan.
+  physics_track: pocan
+  # Parameter burn (α, β) dari drivetrain ini. ratio_3300 = konfigurasi yang dipakai di log terbaru (Juli 2026).
+  drivetrain: ratio_3300
+  lap_length_m: 1000.0           # ASUMSI — Wh/km hampir tak bergantung nilai ini (lintasan dianggap datar)
+  laps: 10                       # ASUMSI
+
+race:
+  # ASUMSI: diambil dari rata-rata kecepatan yang biasa dicapai tim di data (~6–7 m/s GPS).
+  # Ganti dengan batas waktu / kecepatan rata-rata minimum dari rulebook.
+  min_avg_speed_mps: 6.5
+  max_speed_mps: 11.0            # ASUMSI: sedikit di atas maks GPS teramati (10.9 m/s)
+
+strategy_bounds:                 # ruang pencarian GA (pulse-and-glide)
+  v_low_mps: [3.0, 9.0]
+  v_high_mps: [5.0, 11.0]
+  min_band_mps: 1.5              # v_high − v_low minimum (≈5 km/h). Batas PRAKTIS driver: pita sempit
+                                 # = burn ~1 s tiap beberapa detik, tak realistis (data asli: burn median ~8 s)
+  burn_power_w: null             # null = pakai rentang daya burn yang teramati di data latih (anti-ekstrapolasi)
+
+ga:
+  population: 60
+  generations: 60
+  mutation_rate: 0.25
+  elite: 4
+  seed: 42
+
+status:
+  verified: false

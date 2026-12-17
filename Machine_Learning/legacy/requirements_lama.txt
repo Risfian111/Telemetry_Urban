@@ -1,0 +1,47 @@
+# Core ML & Deep Learning
+torch>=2.0.0
+torchvision>=0.15.0
+torchaudio>=2.0.0
+
+# Numerical & Scientific Computing
+numpy>=1.24.0
+scipy>=1.10.0
+pandas>=2.0.0
+
+# Visualization
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# Machine Learning Utilities
+scikit-learn>=1.3.0
+
+# Optimization & Genetic Algorithm
+deap>=1.4.0
+
+# Data Processing
+numba>=0.57.0
+dask>=2023.5.0
+
+# Utilities
+tqdm>=4.65.0
+pyyaml>=6.0
+python-dotenv>=1.0.0
+
+# Web Framework (untuk ai_server.py)
+flask>=2.3.0
+flask-cors>=4.0.0
+
+# Optional: Real-time telemetry
+websockets>=11.0.0
+aiohttp>=3.8.0
+
+# Optional: Database (jika perlu menyimpan hasil)
+sqlalchemy>=2.0.0
+redis>=4.5.0
+
+# Optional: Logging & Monitoring
+loguru>=0.7.0
+
+# Testing (untuk test_ai.py)
+pytest>=7.3.0
+pytest-cov>=4.1.0

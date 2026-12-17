@@ -1,0 +1,122 @@
+# ============================================================
+# USULAN settings.yaml — DISELARASKAN DENGAN SKEMA VESC NYATA
+# Menggantikan config lama (yang mengasumsikan mobil F1 berbahan bakar).
+# Semua nilai kendaraan = ASUMSI/placeholder sampai dikonfirmasi (lihat vehicle.*).
+# ============================================================
+
+data:
+  raw_dir: "data/raw/"
+  processed_dir: "data/processed/"
+  processed_file: "dataset_telemetry_gabungan_bersih.csv"
+  raw_delimiter: ";"          # raw VESC CSV memakai semicolon
+  processed_delimiter: ","
+
+  # Sumber kebenaran skema (VESC), bukan skema F1 lama.
+  features:                    # input model
+    - speed_meters_per_sec
+    - duty_cycle
+    - input_voltage
+    - erpm
+  targets:                     # HANYA target yang benar-benar terukur
+    - current_in
+    - current_motor
+  # Kolom terukur lain yang dipakai utk energy ground-truth / fitur turunan:
+  auxiliary:
+    - watt_hours_used
+    - tacho_meters             # jika tersedia di raw -> jarak
+    - gnss_lat
+    - gnss_lon
+
+  # Pemetaan nama kolom antar-file (raw bisa beda nama) -> nama kanonik.
+  column_aliases:
+    gnss_lat: latitude
+    gnss_lon: longitude
+    speed_meters_per_sec: speed_meters_per_sec
+    current_in: current_in
+    current_motor: current_motor
+
+  # WAJIB: split berbasis run/session utk mencegah leakage (BUKAN random row split).
+  split:
+    strategy: "by_run"         # by_run | group_kfold
+    group_key: "source_file"   # tiap file raw diperlakukan sebagai satu run (ASUMSI — konfirmasi)
+    train_fraction: 0.70
+    val_fraction: 0.15
+    test_fraction: 0.15
+    random_seed: 42
+
+cleaning:
+  handle_missing: "interpolate_short_gap"   # jangan interpolasi gap panjang
+  max_interpolate_gap_samples: 3
+  smoothing: "none"            # JANGAN smoothing membabi buta (transien penting)
+  outlier_method: "physical_bounds"          # tolak nilai yang mustahil secara fisik
+  physical_bounds:             # ASUMSI awal — sesuaikan dgn kendaraan
+    speed_meters_per_sec: [0.0, 35.0]
+    duty_cycle: [0.0, 1.0]
+    input_voltage: [40.0, 65.0]
+    erpm: [0.0, 30000.0]
+    current_in: [-50.0, 100.0]
+    current_motor: [-100.0, 200.0]
+  drop_duplicate_timestamps: true
+
+scaler:
+  type: "minmax"               # minmax | standard | robust
+  fit_on: "train_split_only"   # WAJIB — cegah leakage
+  save_x: "models/saved/scaler_X.joblib"
+  save_y: "models/saved/scaler_Y.joblib"
+  metadata: "models/saved/metadata.json"
+
+model:
+  # Satu kontrak tunggal. Baseline dulu, physics-aware hanya jika terbukti lebih baik.
+  input_dim: 4
+  output_dim: 2
+  candidates: ["linear", "random_forest", "gradient_boosting", "mlp", "physics_mlp"]
+  mlp:
+    hidden_dims: [64, 64]
+    activation: "gelu"
+    dropout: 0.1
+  training:
+    epochs: 300
+    batch_size: 256
+    learning_rate: 0.001
+    optimizer: "adam"
+    early_stopping_patience: 30
+    gradient_clip_norm: 1.0
+  save_path: "models/saved/model.pt"
+
+# Parameter fisika = ASUMSI. WAJIB dikonfirmasi sebelum dipercaya.
+vehicle:
+  mass_kg: null                # TODO konfirmasi (mis. ~180 utk SEM — belum diverifikasi)
+  wheel_radius_m: null         # TODO
+  crr: null                    # TODO rolling resistance
+  cd: null                     # TODO drag coefficient
+  frontal_area_m2: null        # TODO
+  air_density: 1.20            # ASUMSI (sesuaikan suhu/altitude lintasan)
+  drivetrain_efficiency: null  # TODO
+  battery_internal_resistance_ohm: null   # TODO
+
+energy:
+  # Ground truth energi: gunakan watt_hours_used VESC bila valid.
+  use_vesc_watt_hours: true
+  power_formula: "P = input_voltage * current_in"   # P_battery
+  # E = integral(P dt); Wh/km = E_Wh / distance_km
+  distance_source: "tacho_meters"   # fallback: integrasi speed*dt atau GPS
+
+inference:
+  device: "auto"               # auto | cuda | cpu
+  precision: "float32"
+  ood:
+    enable: true
+    method: "training_range"   # + jarak-ke-distribusi-training
+    reject_action: "degraded_mode"
+  # Bukan "confidence": pisahkan validitas input dari ketidakpastian model.
+  report_input_validity_score: true
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  structured_file: "logs/run.jsonl"
+
+reproducibility:
+  random_seed: 42
+  record_dataset_hash: true
+  record_git_or_version: true

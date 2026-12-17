@@ -1,0 +1,196 @@
+{
+  "track": {
+    "physics_track": "pocan",
+    "drivetrain": "ratio_3300",
+    "lap_length_m": 1000.0,
+    "laps": 10
+  },
+  "physics_track_used": "pocan",
+  "drivetrain_used": "ratio_3300",
+  "coast_params": {
+    "c0": 0.05419647159427895,
+    "c2": 0.00040546871489940294
+  },
+  "burn_params": {
+    "alpha": 176.95990423251,
+    "beta": 10.730339291793793
+  },
+  "min_avg_speed_mps": 6.5,
+  "distance_m": 10000.0,
+  "bounds": {
+    "lo": [
+      3.0,
+      5.0,
+      136.489
+    ],
+    "hi": [
+      9.0,
+      11.0,
+      662.3896
+    ]
+  },
+  "best": {
+    "burn_s_per_cycle": 3.1,
+    "coast_s_per_cycle": 21.4,
+    "v_low_mps": 5.756,
+    "v_low_kmh": 20.7,
+    "v_high_mps": 7.286,
+    "v_high_kmh": 26.2,
+    "burn_power_w": 662.4,
+    "burn_current_a_at_nominal_v": 11.32,
+    "pred_wh_per_km": 3.704,
+    "pred_avg_speed_mps": 6.5,
+    "pred_energy_wh": 37.04,
+    "pred_time_s": 1538.4,
+    "constraint_ok": true
+  },
+  "grid_check": {
+    "wh_per_km": 3.739,
+    "params": [
+      5.8,
+      7.4,
+      662.39
+    ],
+    "ga_minus_grid_wh_per_km": -0.0354
+  },
+  "grid_check_note": "GA harus <= grid (grid kasar); nilai negatif = GA lebih baik",
+  "baseline_constant_speed": {
+    "speed_mps": 6.565,
+    "pred_wh_per_km": 4.083
+  },
+  "ga_history": [
+    3.7734733492691532,
+    3.755966681668119,
+    3.755966681668119,
+    3.7502353869686393,
+    3.7401170062807148,
+    3.7374212038127106,
+    3.717401481930106,
+    3.717401481930106,
+    3.717401481930106,
+    3.717401481930106,
+    3.7101963448223905,
+    3.7101963448223905,
+    3.7101963448223905,
+    3.7098532967575935,
+    3.7098532967575935,
+    3.7098532967575935,
+    3.7082969159414056,
+    3.7082969159414056,
+    3.7082969159414056,
+    3.7082969159414056,
+    3.7082969159414056,
+    3.7082969159414056,
+    3.7077752313952765,
+    3.7077752313952765,
+    3.704817152690503,
+    3.704817152690503,
+    3.704817152690503,
+    3.704817152690503,
+    3.704817152690503,
+    3.704817152690503,
+    3.704817152690503,
+    3.704817152690503,
+    3.704817152690503,
+    3.704817152690503,
+    3.704817152690503,
+    3.704817152690503,
+    3.704817152690503,
+    3.704817152690503,
+    3.704817152690503,
+    3.704817152690503,
+    3.704817152690503,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506,
+    3.70397403532506
+  ],
+  "sensitivity_min_avg_speed": [
+    {
+      "min_avg_speed_mps": 5.0,
+      "min_avg_speed_kmh": 18.0,
+      "pred_wh_per_km": 3.348,
+      "v_low_kmh": 14.7,
+      "v_high_kmh": 21.9,
+      "burn_power_w": 662.0
+    },
+    {
+      "min_avg_speed_mps": 5.5,
+      "min_avg_speed_kmh": 19.8,
+      "pred_wh_per_km": 3.491,
+      "v_low_kmh": 16.7,
+      "v_high_kmh": 23.9,
+      "burn_power_w": 512.0
+    },
+    {
+      "min_avg_speed_mps": 6.0,
+      "min_avg_speed_kmh": 21.6,
+      "pred_wh_per_km": 3.644,
+      "v_low_kmh": 18.7,
+      "v_high_kmh": 25.9,
+      "burn_power_w": 587.0
+    },
+    {
+      "min_avg_speed_mps": 6.5,
+      "min_avg_speed_kmh": 23.4,
+      "pred_wh_per_km": 3.808,
+      "v_low_kmh": 20.6,
+      "v_high_kmh": 27.8,
+      "burn_power_w": 662.0
+    },
+    {
+      "min_avg_speed_mps": 7.0,
+      "min_avg_speed_kmh": 25.2,
+      "pred_wh_per_km": 3.959,
+      "v_low_kmh": 22.6,
+      "v_high_kmh": 29.8,
+      "burn_power_w": 662.0
+    },
+    {
+      "min_avg_speed_mps": 7.5,
+      "min_avg_speed_kmh": 27.0,
+      "pred_wh_per_km": 4.091,
+      "v_low_kmh": 22.6,
+      "v_high_kmh": 31.7,
+      "burn_power_w": 662.0
+    },
+    {
+      "min_avg_speed_mps": 8.0,
+      "min_avg_speed_kmh": 28.8,
+      "pred_wh_per_km": 4.282,
+      "v_low_kmh": 24.5,
+      "v_high_kmh": 33.7,
+      "burn_power_w": 662.0
+    },
+    {
+      "min_avg_speed_mps": 8.5,
+      "min_avg_speed_kmh": 30.6,
+      "pred_wh_per_km": 4.491,
+      "v_low_kmh": 26.5,
+      "v_high_kmh": 35.7,
+      "burn_power_w": 662.0
+    }
+  ],
+  "best_real_run_same_track": {
+    "run_id": "2026_07_26_02_52_17",
+    "drivetrain_id": "ratio_3300",
+    "wh_per_km_measured": 3.884,
+    "avg_moving_speed_mps": 6.457
+  },
+  "status": "PREDIKSI MODEL \u2014 belum diverifikasi di kendaraan. Parameter lomba masih ASUMSI"
+}

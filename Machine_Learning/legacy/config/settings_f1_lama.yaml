@@ -1,0 +1,197 @@
+# ============================================
+# Konfigurasi Proyek Machine Learning Telemetri
+# ============================================
+
+# Data Configuration
+data:
+  raw_data_path: "data/raw/"
+  processed_data_path: "data/processed/"
+  dataset_file: "dataset_telemetry_gabungan_bersih.csv"
+  telemetry_columns:
+    - timestamp
+    - speed_kmh
+    - rpm
+    - throttle_percent
+    - brake_pressure
+    - steering_angle
+    - fuel_consumption
+    - tire_temp_celsius
+  target_columns:
+    - predicted_speed
+    - predicted_fuel_usage
+  test_size: 0.2
+  validation_size: 0.15
+  random_seed: 42
+
+# Data Cleaning Configuration
+cleaning:
+  handle_missing: "interpolate"  # options: drop, fill, interpolate
+  fill_value: 0
+  outlier_method: "iqr"  # options: iqr, zscore, isolation_forest
+  outlier_threshold: 3.0
+  normalization: "standard"  # options: standard, minmax, robust
+  remove_duplicates: true
+  smoothing_window: 5  # moving average window
+
+# PINN (Physics-Informed Neural Network) Configuration
+pinn:
+  model_path: "models/saved/otak_telemetri_pinn.pth"
+  architecture:
+    input_dim: 8
+    hidden_layers: [128, 256, 128, 64]
+    output_dim: 5
+    activation: "tanh"  # options: relu, tanh, silu, gelu
+    dropout_rate: 0.1
+    use_batch_norm: true
+  
+  physics_constraints:
+    conservation_of_energy: true
+    friction_model: true
+    inertia_weight: 0.3
+    physics_loss_weight: 0.5
+  
+  training:
+    epochs: 500
+    batch_size: 64
+    learning_rate: 0.001
+    optimizer: "adam"  # options: adam, sgd, rmsprop
+    scheduler: "reduce_on_plateau"  # options: step, cosine, reduce_on_plateau
+    early_stopping_patience: 50
+    gradient_clip_norm: 1.0
+  
+  loss_weights:
+    data_loss: 0.5
+    physics_loss: 0.3
+    boundary_loss: 0.2
+
+# AI Server Configuration
+server:
+  host: "0.0.0.0"
+  port: 5000
+  debug: false
+  use_reloader: false
+  workers: 4
+  max_predictions_per_second: 100
+  request_timeout: 30
+  enable_cors: true
+  allowed_origins:
+    - "*"
+  
+  endpoints:
+    predict: "/api/v1/predict"
+    health: "/api/v1/health"
+    batch_predict: "/api/v1/batch_predict"
+    metrics: "/api/v1/metrics"
+
+# Genetic Algorithm for Race Strategy
+ga:
+  population_size: 100
+  generations: 200
+  crossover_probability: 0.8
+  mutation_probability: 0.15
+  elite_size: 10
+  
+  race_parameters:
+    pit_stop_windows: [10, 20, 30, 40, 50]  # lap numbers
+    tire_compound_options: ["soft", "medium", "hard"]
+    fuel_load_options: [50, 60, 70, 80, 90, 100]  # liters
+    stint_length_options: [10, 15, 20, 25, 30]  # laps
+  
+  fitness_weights:
+    total_time: -1.0  # minimize
+    tire_degradation: -0.5
+    fuel_efficiency: 0.3
+    consistency: 0.2
+  
+  simulation:
+    laps_total: 60
+    track_length_km: 5.5
+    avg_lap_time_seconds: 105.0
+
+# Real-time Inference Configuration
+inference:
+  batch_size: 32
+  device: "auto"  # options: auto, cuda, cpu
+  precision: "float32"  # options: float32, float16
+  cache_predictions: true
+  cache_ttl_seconds: 300
+  confidence_threshold: 0.85
+
+# Logging Configuration
+logging:
+  level: "INFO"  # options: DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file_path: "logs/app.log"
+  max_file_size_mb: 100
+  backup_count: 5
+  log_to_console: true
+  log_to_file: true
+  
+  # Separate logging for different modules
+  module_levels:
+    train_pinn: "INFO"
+    ai_server: "INFO"
+    race_strategy_ga: "DEBUG"
+    cleaning_otomatis: "INFO"
+
+# Monitoring & Metrics
+monitoring:
+  enable_prometheus: false
+  prometheus_port: 8000
+  metrics:
+    - prediction_latency
+    - model_accuracy
+    - request_count
+    - error_rate
+    - cpu_usage
+    - memory_usage
+  
+  alerting:
+    high_latency_threshold_ms: 100
+    error_rate_threshold: 0.05
+
+# Model Evaluation
+evaluation:
+  metrics:
+    - mse  # Mean Squared Error
+    - mae  # Mean Absolute Error
+    - r2   # R-squared
+    - mape # Mean Absolute Percentage Error
+  
+  validation_split: 0.15
+  cross_validation_folds: 5
+  save_predictions: true
+  generate_plots: true
+  plot_path: "reports/figures/"
+
+# Experiment Tracking
+experiment:
+  track_with_mlflow: false
+  mlflow_tracking_uri: "./mlruns"
+  experiment_name: "telemetry_pinn_ga"
+  save_checkpoints: true
+  checkpoint_frequency: 10  # epochs
+  max_checkpoints: 3
+
+# Performance Optimization
+performance:
+  use_gpu_if_available: true
+  num_workers: 4
+  prefetch_factor: 2
+  pin_memory: true
+  enable_amp: false  # Automatic Mixed Precision
+
+# Security (untuk production)
+security:
+  enable_api_key: false
+  api_key_header: "X-API-Key"
+  rate_limit_per_minute: 60
+  allowed_ips: []  # empty = all IPs allowed
+
+# Development & Debug
+development:
+  debug_mode: false
+  profile_memory: false
+  profile_time: false
+  save_intermediate_results: true
+  intermediate_path: "temp/debug/"
