@@ -1,0 +1,95 @@
+# ============================================================
+# Nogogeni Electric — ML pipeline settings
+# Sumber kebenaran skema: log VESC mentah (semicolon, ~56 kolom).
+# Semua path relatif terhadap folder Machine_Learning/.
+# ============================================================
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  artifacts_dir: models/artifacts      # model + scaler + metadata hasil train
+  reports_dir: reports
+
+ingest:
+  delimiter: ";"
+  # Kolom wajib ada & numerik. File tanpa kolom ini ditolak (mis. "295 gbt" hasil olahan Excel).
+  required_columns:
+    - ms_today
+    - input_voltage
+    - current_in
+    - current_motor
+    - duty_cycle
+    - erpm
+    - watt_hours_used
+    - gnss_posTime
+    - gnss_gVel
+    - gnss_lat
+    - gnss_lon
+  # Quality gate per file
+  max_non_numeric_fraction: 0.01       # >1% sel tak bisa diparse → file rusak (Excel re-save)
+  energy_consistency_tol: 0.05         # |ΔWh_VESC − ∫V·I dt| / ΔWh_VESC harus < 5%
+  min_gps_valid_fraction: 0.5
+  min_moving_seconds: 60
+  # Per-baris
+  max_gap_s: 1.0                       # dt lebih besar dari ini → integrasi energi diputus
+  moving_speed_mps: 0.5
+  coast_current_max_a: 0.3             # |current_in| di bawah ini = coasting
+  drive_current_min_a: 1.0             # current_in di atas ini = burn
+  physical_bounds:                     # baris di luar rentang = dibuang (bukan di-clip)
+    input_voltage: [40.0, 65.0]
+    current_in: [-30.0, 60.0]
+    current_motor: [-100.0, 150.0]
+    duty_cycle: [-1.0, 1.0]
+    erpm: [-1000.0, 40000.0]
+    speed_mps: [0.0, 20.0]             # kecepatan GPS; 20 m/s = 72 km/h
+    accel_mps2: [-3.0, 3.0]            # di luar ini = glitch GPS (teramati ±114 m/s²)
+
+# Konfigurasi drivetrain dikenali dari rasio erpm / kecepatan GPS saat burn (median per run).
+# Rasio ini berubah antar sesi (gear/motor diganti) dan sangat memengaruhi efisiensi.
+# Teramati: ~2800–3400 (GBT 2025, Pocan Juli 2026), ~1000–1100 (Maret 2026), ~600–850 (April 2026).
+drivetrains:
+  ratio_3300: [2500, 4500]
+  ratio_1070: [950, 1300]
+  ratio_700:  [500, 950]
+
+split:
+  strategy: by_run                     # TIDAK PERNAH split per baris (leakage)
+  seed: 42
+  val_fraction: 0.15
+  test_fraction: 0.15
+
+# Dua tugas ML dari satu pipeline.
+tasks:
+  motor_current:
+    description: "Model motor/controller: arus dari duty, tegangan, erpm. Dipakai dashboard live (residual monitoring)."
+    features: [duty_cycle, input_voltage, erpm]
+    targets: [current_in, current_motor]
+    row_filter: driving_or_coasting    # baris bergerak saja
+  battery_power:
+    description: "Daya baterai dari profil kecepatan (yang bisa direncanakan strategi)."
+    features: [speed_mps, accel_mps2]
+    targets: [power_in_w]
+    row_filter: driving_or_coasting
+
+models:
+  candidates: [linear, hgb, mlp]       # baseline dulu; model dipilih dari skor VALIDASI
+  selection_metric: mae
+  hgb:
+    max_iter: 300
+    learning_rate: 0.05
+    max_leaf_nodes: 31
+  mlp:
+    hidden: [64, 64]
+    epochs: 60
+    batch_size: 512
+    lr: 0.001
+    weight_decay: 0.0001
+    patience: 8
+
+physics:
+  min_fit_speed_mps: 2.0               # titik coast/burn di bawah ini tidak dipakai untuk fit
+  min_coast_segment_s: 4.0
+
+inference:
+  host: 127.0.0.1
+  port: 8001                           # server.js memanggil http://127.0.0.1:8001/predict
