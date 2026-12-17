@@ -152,3 +152,6 @@ experiments/
 *_bersih.csv
 *_clean.csv
 *_final.csv
+# Keluaran demo SINTETIS & folder keluaran terpisah (--output-root)
+demo_output/
+out_*/

@@ -25,17 +25,46 @@ ingest:
     - gnss_gVel
     - gnss_lat
     - gnss_lon
-  # Quality gate per file
+  # ---- Quality gate per file (lolos = boleh dipakai FITTING) ----
   max_non_numeric_fraction: 0.01       # >1% sel tak bisa diparse → file rusak (Excel re-save)
-  energy_consistency_tol: 0.05         # |ΔWh_VESC − ∫V·I dt| / ΔWh_VESC harus < 5%
-  min_gps_valid_fraction: 0.5
+  energy_consistency_tol: 0.05         # |ΔWh counter − ∫max(V·I,0) dt| / ΔWh counter, pada interval yang SAMA
+  min_energy_wh: 0.5                   # di bawah ini = bukan run
+  min_gps_valid_fraction: 0.5          # fraksi waktu sesi yang tertutup segmen GPS valid
   min_moving_seconds: 60
-  # Per-baris
-  max_gap_s: 1.0                       # dt lebih besar dari ini → integrasi energi diputus
   moving_speed_mps: 0.5
   coast_current_max_a: 0.3             # |current_in| di bawah ini = coasting
   drive_current_min_a: 1.0             # current_in di atas ini = burn
-  physical_bounds:                     # baris di luar rentang = dibuang (bukan di-clip)
+
+  time:                                # basis waktu VESC (ms_today, ms sejak tengah malam)
+    # Sampel VESC ~10 Hz (median 80–130 ms; maks teramati 0.33–1.8 s). Interval lebih panjang
+    # dari ini TIDAK diintegrasikan (energi & jarak) — data hilang, bukan nol.
+    max_vesc_gap_s: 1.0
+    # Jeda > ini = SESI BARU (alat dimatikan/log dilanjutkan). Tidak ada interpolasi lintas sesi.
+    session_gap_s: 30.0
+    # Lompatan mundur dianggap ROLLOVER tengah malam hanya bila nilai sebelum lompatan berada di
+    # (24 jam − jendela) dan sesudahnya < jendela. Selain itu = RESET jam alat → sesi baru, durasi tak diketahui.
+    midnight_window_s: 600
+
+  gps:
+    postime_unit_s: 0.001              # gnss_posTime pada log asli = ms-of-day (−1 = belum ada fix)
+    # GPS ~1 Hz. Antar-fix > ini TIDAK diinterpolasi (boleh kehilangan 1 fix: 2 × 1 s + jitter).
+    max_fix_gap_s: 2.5
+    # Selisih (waktu tiba di VESC − waktu fix) terhadap median sesi. Lebih dari ini = fix basi/terlambat.
+    max_fix_latency_s: 1.5
+    max_hacc_m: 50.0                   # gnss_hAcc [m]; 0 = tak dilaporkan. Teramati 0.5–10 normal, 200–1700 rusak
+    max_speed_mps: 20.0                # 72 km/h; kendaraan maks teramati ~11 m/s
+    # |Δv/Δt| antar-fix di atas ini = lonjakan (teramati glitch ±114 m/s²). Fix tunggal yang melonjak
+    # lalu kembali = spike (dibuang); lompatan yang tidak kembali = segmen diputus.
+    max_accel_mps2: 3.0
+    min_fixes_per_segment: 3           # segmen GPS lebih pendek dibuang (turunan tak andal)
+    frozen_min_speed_mps: 1.0          # posisi identik antar-fix padahal gVel > ini → fix beku
+
+  comparison:                          # kriteria run LAYAK DIBANDINGKAN (Wh/km), lebih ketat dari fitting
+    min_coverage: 0.90                 # waktu interval valid (VESC+GPS) / durasi sesi
+    min_distance_m: 1000.0
+    max_rejected_fix_fraction: 0.05
+
+  physical_bounds:                     # baris di luar rentang = tidak valid (interval di kiri-kanannya ikut tidak valid)
     input_voltage: [40.0, 65.0]
     current_in: [-30.0, 60.0]
     current_motor: [-100.0, 150.0]
@@ -89,7 +118,21 @@ models:
 physics:
   min_fit_speed_mps: 2.0               # titik coast/burn di bawah ini tidak dipakai untuk fit
   min_coast_segment_s: 4.0
+  # Hambatan yang dipakai saat fit burn (α, β): track = c0,c2 lintasan run tsb (fallback pooled bila
+  # lintasan kurang data), pooled = gabungan. Keduanya dibandingkan di reports/physics_fit.json.
+  burn_resistance: track
+  n_bootstrap: 50                      # resampling per RUN untuk ketidakpastian parameter (0 = mati)
 
 inference:
   host: 127.0.0.1
   port: 8001                           # server.js memanggil http://127.0.0.1:8001/predict
+  max_batch: 5000
+  speed_conflict_tol_mps: 0.1          # dua field kecepatan berbeda lebih dari ini → HTTP 400
+  max_speed_mps: 60.0                  # kecepatan GPS di atas ini → HTTP 400 (bukan data fisik)
+  max_sessions: 256                    # state histeresis maksimum yang disimpan server
+  live:
+    # timestamp_ms = epoch milidetik UTC saat sampel GPS DITERIMA klien (bukan jam lokal ESP).
+    max_sample_age_s: 2.0              # sampel lebih tua → UNAVAILABLE (STALE_DATA)
+    max_future_skew_s: 0.5             # timestamp di masa depan lebih dari ini → UNAVAILABLE
+    min_gps_sats: 4                    # bila gps_sats dikirim
+  hysteresis_reset_after_s: 3.0        # jeda antar sampel satu sesi > ini → aksi sebelumnya dihapus

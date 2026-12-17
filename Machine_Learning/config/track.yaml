@@ -1,7 +1,11 @@
 # ============================================================
-# Parameter lintasan & lomba untuk optimasi strategi.
-# SEMUA NILAI = ASUMSI sampai diisi dari rulebook resmi
-# (lihat competition_rules.yaml). Ganti sebelum dipakai lomba.
+# Parameter lintasan, skenario & kendaraan untuk optimasi strategi.
+#
+# SUMBER & PRIORITAS (lihat src/optimization/race.py):
+#   competition_rules.yaml (rulebook)  dan  track.yaml (asumsi tim)  dibaca bersama.
+#   - Jika parameter yang sama diisi di KEDUA file dengan nilai berbeda → ERROR (tidak dipilih diam-diam).
+#   - Jika hanya satu yang terisi → dipakai, sumbernya dicatat di strategy.json → race_spec.sources.
+#   - Semua nilai di file ini = ASUMSI sampai status.verified diubah oleh manusia berdasarkan bukti.
 # ============================================================
 
 # Lintasan yang dikenali dari centroid GPS data latih (nama dari nama file log).
@@ -12,25 +16,50 @@ known_tracks:
   gbt:   {lat: -7.2272, lon: 112.6205, radius_m: 1500}
 
 track:
-  # Parameter coast (hambatan) diambil dari fit lintasan ini bila datanya cukup, kalau tidak pakai gabungan.
+  # Parameter coast (hambatan) dari fit lintasan ini bila datanya cukup; kalau tidak → pooled (FALLBACK).
   physics_track: pocan
-  # Parameter burn (α, β) dari drivetrain ini. ratio_3300 = konfigurasi yang dipakai di log terbaru (Juli 2026).
+  # Parameter burn (α, β) dari drivetrain ini. ratio_3300 = konfigurasi log terbaru (Juli 2026).
   drivetrain: ratio_3300
-  lap_length_m: 1000.0           # ASUMSI — Wh/km hampir tak bergantung nilai ini (lintasan dianggap datar)
+  lap_length_m: 1000.0           # ASUMSI
   laps: 10                       # ASUMSI
 
 race:
-  # ASUMSI: diambil dari rata-rata kecepatan yang biasa dicapai tim di data (~6–7 m/s GPS).
-  # Ganti dengan batas waktu / kecepatan rata-rata minimum dari rulebook.
+  # ASUMSI: rata-rata kecepatan yang biasa dicapai tim (~6–7 m/s GPS). Ganti dari rulebook.
   min_avg_speed_mps: 6.5
+  max_time_s: null               # batas waktu total [s] (opsional; bila diisi bersama min_avg_speed → dipakai yang lebih ketat)
   max_speed_mps: 11.0            # ASUMSI: sedikit di atas maks GPS teramati (10.9 m/s)
+
+# Skenario waktu & driver — parameter EKSPLISIT. 0 = belum diukur (BUKAN klaim bahwa nilainya 0).
+scenario:
+  start_overhead_s: 0.0          # waktu hilang di start (antre/aba-aba) yang dihitung ke waktu lomba
+  stops: 0                       # jumlah berhenti wajib
+  stop_time_s: 0.0               # durasi per berhenti
+  time_margin_s: 0.0             # cadangan waktu yang diminta tim (kebijakan, bukan pengukuran)
+  gps_latency_s: 0.0             # latensi GPS → layar (BELUM DIUKUR)
+  driver_reaction_s: 0.0         # waktu reaksi driver (BELUM DIUKUR)
+
+# Batas kendaraan. null = belum dikonfigurasi → constraint dilaporkan "not_configured", BUKAN "ok".
+vehicle:
+  nominal_voltage_v: 58.5        # median tegangan baterai di log (untuk konversi daya → arus tampilan)
+  min_voltage_v: null            # tegangan terendah yang diharapkan (untuk arus baterai kasus terburuk)
+  max_battery_current_a: null
+  max_motor_current_a: null      # arus motor TIDAK dimodelkan simulator → selalu "not_evaluated"
 
 strategy_bounds:                 # ruang pencarian GA (pulse-and-glide)
   v_low_mps: [3.0, 9.0]
   v_high_mps: [5.0, 11.0]
-  min_band_mps: 1.5              # v_high − v_low minimum (≈5 km/h). Batas PRAKTIS driver: pita sempit
-                                 # = burn ~1 s tiap beberapa detik, tak realistis (data asli: burn median ~8 s)
-  burn_power_w: null             # null = pakai rentang daya burn yang teramati di data latih (anti-ekstrapolasi)
+  min_band_mps: 1.5              # v_high − v_low minimum (≈5 km/h). Batas PRAKTIS driver (burn median data ~8 s)
+  burn_power_w: null             # null = rentang daya burn TERAMATI (p5–p95) di data latih (anti-ekstrapolasi)
+  allow_power_extrapolation: false
+  allow_pooled_fallback: false   # true = izinkan strategi aktif walau lintasan/drivetrain jatuh ke parameter gabungan
+
+# Presisi angka yang DITERIMA driver. Strategi disimulasikan ulang memakai angka yang sudah dibulatkan.
+display:
+  speed_step_kmh: 0.1
+  current_step_a: 0.1
+
+simulation:
+  dt_s: 0.05                     # langkah integrasi burn (RK4); dicek di analisis sensitivitas
 
 ga:
   population: 60
@@ -39,5 +68,9 @@ ga:
   elite: 4
   seed: 42
 
+grid:
+  n_speed: 16
+  n_power: 8
+
 status:
-  verified: false
+  verified: false                # WAJIB false sampai parameter lintasan & skenario diverifikasi manusia

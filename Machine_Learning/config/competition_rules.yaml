@@ -1,24 +1,27 @@
 # ============================================================
-# competition_rules.yaml
-# PENTING: JANGAN mengarang aturan. Semua nilai di bawah = TODO
-# sampai rulebook resmi diberikan & diverifikasi.
-# Sistem TIDAK BOLEH mengklaim "compliant" selama masih ada TODO.
+# competition_rules.yaml — parameter dari RULEBOOK resmi
+# PENTING: JANGAN mengarang aturan. Semua nilai = null (TODO) sampai rulebook resmi
+# diberikan & diverifikasi. Sistem TIDAK mengklaim "compliant" selama status.verified = false.
+#
+# Prioritas sumber: bila parameter yang sama diisi di sini DAN di track.yaml dengan nilai berbeda,
+# optimasi BERHENTI dengan error konflik (lihat src/optimization/race.py). Hapus salah satunya.
 # ============================================================
 
 competition:
-  name: null                 # TODO (mis. "Shell Eco Marathon" — belum dikonfirmasi)
+  name: null                 # TODO
   class: null                # TODO (Prototype / UrbanConcept / dll)
   season_year: null          # TODO
+  source_document: null      # TODO: judul + versi + halaman rulebook yang dikutip
 
   # Batasan lintasan & waktu
-  track_length_m: null       # TODO
+  track_length_m: null       # TODO (panjang 1 lap)
   laps_required: null        # TODO
-  maximum_time_s: null       # TODO (batas waktu penyelesaian)
-  minimum_average_speed_mps: null  # TODO (banyak kompetisi hemat energi mensyaratkan ini)
+  maximum_time_s: null       # TODO (batas waktu penyelesaian total)
+  minimum_average_speed_mps: null  # TODO
 
   # Batasan energi
   maximum_energy_wh: null    # TODO
-  energy_metric: null        # TODO (mis. km/kWh, Wh/km, dll)
+  energy_metric: null        # TODO (mis. km/kWh, Wh/km)
 
   # Batasan kendaraan / keselamatan
   max_speed_mps: null        # TODO

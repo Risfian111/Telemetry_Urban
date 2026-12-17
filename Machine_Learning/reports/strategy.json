@@ -1,196 +1,854 @@
 {
+  "schema_version": "2",
+  "created_utc": "2026-12-17T15:07:42+00:00",
+  "synthetic": false,
   "track": {
     "physics_track": "pocan",
     "drivetrain": "ratio_3300",
     "lap_length_m": 1000.0,
     "laps": 10
   },
-  "physics_track_used": "pocan",
-  "drivetrain_used": "ratio_3300",
+  "model_basis": {
+    "coast": "pocan",
+    "burn": "ratio_3300"
+  },
+  "fallbacks": [],
+  "warnings": [],
+  "race_spec": {
+    "lap_length_m": 1000.0,
+    "laps": 10,
+    "distance_m": 10000.0,
+    "time_limit_s": 1538.4615384615386,
+    "time_limit_basis": "distance / min_avg_speed_mps",
+    "min_avg_speed_mps": 6.5,
+    "max_time_s": null,
+    "max_speed_mps": 11.0,
+    "start_overhead_s": 0.0,
+    "stops": 0,
+    "stop_time_s": 0.0,
+    "time_margin_s": 0.0,
+    "gps_latency_s": 0.0,
+    "driver_reaction_s": 0.0,
+    "nominal_voltage_v": 58.5,
+    "min_voltage_v": null,
+    "max_battery_current_a": null,
+    "max_motor_current_a": null,
+    "rules_verified": false,
+    "track_verified": false,
+    "sources": {
+      "lap_length_m": "track.yaml",
+      "laps": "track.yaml",
+      "min_avg_speed_mps": "track.yaml",
+      "max_speed_mps": "track.yaml"
+    },
+    "delay_s": 0.0,
+    "overhead_s": 0.0,
+    "drive_time_budget_s": 1538.4615384615386,
+    "required_avg_drive_speed_mps": 6.5
+  },
   "coast_params": {
-    "c0": 0.05419647159427895,
-    "c2": 0.00040546871489940294
+    "c0": 0.053251167476232646,
+    "c2": 0.000415299795616315
   },
   "burn_params": {
-    "alpha": 176.95990423251,
-    "beta": 10.730339291793793
+    "alpha": 159.27280966488027,
+    "beta": 69.16613902917292,
+    "accel_max_mps2": 1.1242847123783186
   },
-  "min_avg_speed_mps": 6.5,
-  "distance_m": 10000.0,
   "bounds": {
     "lo": [
       3.0,
       5.0,
-      136.489
+      138.168
     ],
     "hi": [
       9.0,
       11.0,
-      662.3896
+      661.8800999999996
+    ],
+    "min_band_mps": 1.5,
+    "power_data_range_w": [
+      138.168,
+      661.8800999999996
     ]
   },
-  "best": {
-    "burn_s_per_cycle": 3.1,
-    "coast_s_per_cycle": 21.4,
-    "v_low_mps": 5.756,
-    "v_low_kmh": 20.7,
-    "v_high_mps": 7.286,
-    "v_high_kmh": 26.2,
-    "burn_power_w": 662.4,
-    "burn_current_a_at_nominal_v": 11.32,
-    "pred_wh_per_km": 3.704,
-    "pred_avg_speed_mps": 6.5,
-    "pred_energy_wh": 37.04,
-    "pred_time_s": 1538.4,
-    "constraint_ok": true
+  "display_precision": {
+    "speed_step_kmh": 0.1,
+    "current_step_a": 0.1
   },
-  "grid_check": {
-    "wh_per_km": 3.739,
-    "params": [
-      5.8,
-      7.4,
-      662.39
+  "provenance": {
+    "physics_sha256": "99d3ba89ab8279b2f938a995cd6df5d36e0b1ca0fbabe5032819639153d7a3ff",
+    "dataset_md5": "c6a9f4043fde3ca8d177ed7249214ef3",
+    "train_runs": [
+      "176_jerremi_sv",
+      "2025_07_20_09_13_03gbtcst8lap",
+      "2026_04_02_23_46_51",
+      "2026_07_26_01_09_25",
+      "2026_07_26_02_26_56",
+      "2026_07_26_02_52_17",
+      "jeremi_nela_ppns_first",
+      "pocan_2026_04_14_00_15_12",
+      "running_1_2026_04_04_23_16_58",
+      "running_1_pocan_14_maret_2026",
+      "running_1_ppns_11_maret",
+      "running_2_2026_04_04_23_57_45",
+      "running_2_2026_04_09_23_27_43",
+      "running_2_ppns_11_maret",
+      "running_3_2026_04_09_23_12_15",
+      "running_3_9_3_2026",
+      "running_4_2026_04_05_02_21_21",
+      "running_5_pocan_15_maret_2026",
+      "running_5_pocan_2026_04_05_03_07_15",
+      "running_6_dnf_3_03_2026"
     ],
-    "ga_minus_grid_wh_per_km": -0.0354
+    "config_sha256": "38afca4b83f03017f5c39af5c3ccda39f4c061b65f37ad3827157b379d5971f8"
   },
-  "grid_check_note": "GA harus <= grid (grid kasar); nilai negatif = GA lebih baik",
+  "search": {
+    "ga": {
+      "n_evaluated": 3660,
+      "n_feasible": 2994,
+      "best": {
+        "v_low_mps": 5.516372857209992,
+        "v_high_mps": 7.540816805531315,
+        "burn_power_w": 661.1380776285516,
+        "physics_feasible": true,
+        "constraint_ok": true,
+        "pred_wh_per_km": 3.6000866355847854,
+        "pred_energy_wh": 36.000866355847855,
+        "pred_drive_time_s": 1538.2767021251261,
+        "pred_total_time_s": 1538.2767021251261,
+        "finish_margin_s": 0.18483633641244523,
+        "pred_race_avg_speed_mps": 6.500781027356795,
+        "v_peak_mps": 7.540816805531315,
+        "v_trough_mps": 5.516372857209992,
+        "burn_s_per_cycle": 4.074288693279463,
+        "coast_s_per_cycle": 28.532139728668973,
+        "finish_phase": "cycle",
+        "constraints": {
+          "physics": {
+            "status": "ok",
+            "value": null,
+            "limit": null
+          },
+          "min_band": {
+            "status": "ok",
+            "value": 2.0244439483213226,
+            "limit": 1.5
+          },
+          "power_data_support": {
+            "status": "ok",
+            "value": 661.1380776285516,
+            "limit": [
+              138.168,
+              661.8800999999996
+            ]
+          },
+          "battery_current": {
+            "status": "not_configured",
+            "value": 11.301505600488062,
+            "limit": null,
+            "note": "P/V pada 58.5 V"
+          },
+          "motor_current": {
+            "status": "not_evaluated",
+            "value": null,
+            "limit": null,
+            "note": "arus motor tidak dimodelkan simulator — butuh peta motor/torsi"
+          },
+          "time_limit": {
+            "status": "ok",
+            "value": 1538.2767021251261,
+            "limit": 1538.4615384615386
+          },
+          "max_speed": {
+            "status": "ok",
+            "value": 7.540816805531315,
+            "limit": 11.0
+          }
+        },
+        "violations": [],
+        "sim_reason": null
+      },
+      "violation_counts": {
+        "physics": 10,
+        "time_limit": 656
+      },
+      "history_objective_note": "objektif berisi PENALTI — bukan Wh/km",
+      "history_objective": [
+        3.7340299428486246,
+        3.701376661045187,
+        3.701376661045187,
+        3.701376661045187,
+        3.6905521726146033,
+        3.6810481243259874,
+        3.6810481243259874,
+        3.662850180348671,
+        3.649029921742739,
+        3.649029921742739,
+        3.640193188749092,
+        3.640193188749092,
+        3.6259489682838,
+        3.6108133351223115,
+        3.6108133351223115,
+        3.6108133351223115,
+        3.6108133351223115,
+        3.6108133351223115,
+        3.6108133351223115,
+        3.6107813838801968,
+        3.6107813838801968,
+        3.6107813838801968,
+        3.607821023169008,
+        3.607821023169008,
+        3.607821023169008,
+        3.607821023169008,
+        3.607821023169008,
+        3.607821023169008,
+        3.606597261386033,
+        3.606597261386033,
+        3.606597261386033,
+        3.606597261386033,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.604754905503698,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6000866355847854,
+        3.6000866355847854
+      ],
+      "history_best_feasible_wh_per_km": [
+        3.7340299428486246,
+        3.701376661045187,
+        3.701376661045187,
+        3.701376661045187,
+        3.6905521726146033,
+        3.6810481243259874,
+        3.6810481243259874,
+        3.662850180348671,
+        3.649029921742739,
+        3.649029921742739,
+        3.640193188749092,
+        3.640193188749092,
+        3.6259489682838,
+        3.6108133351223115,
+        3.6108133351223115,
+        3.6108133351223115,
+        3.6108133351223115,
+        3.6108133351223115,
+        3.6108133351223115,
+        3.6107813838801968,
+        3.6107813838801968,
+        3.6107813838801968,
+        3.607821023169008,
+        3.607821023169008,
+        3.607821023169008,
+        3.607821023169008,
+        3.607821023169008,
+        3.607821023169008,
+        3.606597261386033,
+        3.606597261386033,
+        3.606597261386033,
+        3.606597261386033,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.6061467235978193,
+        3.604754905503698,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6031581897379525,
+        3.6000866355847854,
+        3.6000866355847854
+      ]
+    },
+    "grid": {
+      "n_evaluated": 1208,
+      "n_feasible": 618,
+      "best": {
+        "v_low_mps": 5.800000000000001,
+        "v_high_mps": 7.4,
+        "burn_power_w": 661.8800999999996,
+        "physics_feasible": true,
+        "constraint_ok": true,
+        "pred_wh_per_km": 3.6227085989065793,
+        "pred_energy_wh": 36.22708598906579,
+        "pred_drive_time_s": 1520.317653902534,
+        "pred_total_time_s": 1520.317653902534,
+        "finish_margin_s": 18.14388455900462,
+        "pred_race_avg_speed_mps": 6.577572768645289,
+        "v_peak_mps": 7.4,
+        "v_trough_mps": 5.800000000000001,
+        "burn_s_per_cycle": 3.254715055813847,
+        "coast_s_per_cycle": 22.427634453612427,
+        "finish_phase": "cycle",
+        "constraints": {
+          "physics": {
+            "status": "ok",
+            "value": null,
+            "limit": null
+          },
+          "min_band": {
+            "status": "ok",
+            "value": 1.5999999999999996,
+            "limit": 1.5
+          },
+          "power_data_support": {
+            "status": "ok",
+            "value": 661.8800999999996,
+            "limit": [
+              138.168,
+              661.8800999999996
+            ]
+          },
+          "battery_current": {
+            "status": "not_configured",
+            "value": 11.314189743589738,
+            "limit": null,
+            "note": "P/V pada 58.5 V"
+          },
+          "motor_current": {
+            "status": "not_evaluated",
+            "value": null,
+            "limit": null,
+            "note": "arus motor tidak dimodelkan simulator — butuh peta motor/torsi"
+          },
+          "time_limit": {
+            "status": "ok",
+            "value": 1520.317653902534,
+            "limit": 1538.4615384615386
+          },
+          "max_speed": {
+            "status": "ok",
+            "value": 7.4,
+            "limit": 11.0
+          }
+        },
+        "violations": [],
+        "sim_reason": null
+      },
+      "violation_counts": {
+        "time_limit": 387,
+        "physics": 203
+      }
+    },
+    "selected_from": "ga",
+    "selection_rule": "kandidat LAYAK (constraint_ok) dengan Wh/km terkecil dari GA ∪ grid",
+    "ga_minus_grid_wh_per_km": -0.022621963321793892
+  },
+  "internal_optimum": {
+    "v_low_mps": 5.516372857209992,
+    "v_high_mps": 7.540816805531315,
+    "burn_power_w": 661.1380776285516,
+    "physics_feasible": true,
+    "constraint_ok": true,
+    "pred_wh_per_km": 3.6000866355847854,
+    "pred_energy_wh": 36.000866355847855,
+    "pred_drive_time_s": 1538.2767021251261,
+    "pred_total_time_s": 1538.2767021251261,
+    "finish_margin_s": 0.18483633641244523,
+    "pred_race_avg_speed_mps": 6.500781027356795,
+    "v_peak_mps": 7.540816805531315,
+    "v_trough_mps": 5.516372857209992,
+    "burn_s_per_cycle": 4.074288693279463,
+    "coast_s_per_cycle": 28.532139728668973,
+    "finish_phase": "cycle",
+    "constraints": {
+      "physics": {
+        "status": "ok",
+        "value": null,
+        "limit": null
+      },
+      "min_band": {
+        "status": "ok",
+        "value": 2.0244439483213226,
+        "limit": 1.5
+      },
+      "power_data_support": {
+        "status": "ok",
+        "value": 661.1380776285516,
+        "limit": [
+          138.168,
+          661.8800999999996
+        ]
+      },
+      "battery_current": {
+        "status": "not_configured",
+        "value": 11.301505600488062,
+        "limit": null,
+        "note": "P/V pada 58.5 V"
+      },
+      "motor_current": {
+        "status": "not_evaluated",
+        "value": null,
+        "limit": null,
+        "note": "arus motor tidak dimodelkan simulator — butuh peta motor/torsi"
+      },
+      "time_limit": {
+        "status": "ok",
+        "value": 1538.2767021251261,
+        "limit": 1538.4615384615386
+      },
+      "max_speed": {
+        "status": "ok",
+        "value": 7.540816805531315,
+        "limit": 11.0
+      }
+    },
+    "violations": [],
+    "sim_reason": null
+  },
+  "rules_verified": false,
+  "track_verified": false,
+  "rounding": {
+    "nearest_rounding": {
+      "v_low_kmh": 19.9,
+      "v_high_kmh": 27.1,
+      "burn_current_a": 11.3
+    },
+    "nearest_rounding_ok": true,
+    "nearest_rounding_eval": {
+      "v_low_mps": 5.527777777777778,
+      "v_high_mps": 7.527777777777778,
+      "burn_power_w": 661.0500000000001,
+      "physics_feasible": true,
+      "constraint_ok": true,
+      "pred_wh_per_km": 3.631232564349213,
+      "pred_energy_wh": 36.31232564349213,
+      "pred_drive_time_s": 1537.2856788169036,
+      "pred_total_time_s": 1537.2856788169036,
+      "finish_margin_s": 1.1758596446350111,
+      "pred_race_avg_speed_mps": 6.504971806994266,
+      "v_peak_mps": 7.527777777777778,
+      "v_trough_mps": 5.527777777777778,
+      "burn_s_per_cycle": 4.024882985766126,
+      "coast_s_per_cycle": 28.189393443068084,
+      "finish_phase": "cycle",
+      "constraints": {
+        "physics": {
+          "status": "ok",
+          "value": null,
+          "limit": null
+        },
+        "min_band": {
+          "status": "ok",
+          "value": 2.0,
+          "limit": 1.5
+        },
+        "power_data_support": {
+          "status": "ok",
+          "value": 661.0500000000001,
+          "limit": [
+            138.168,
+            661.8800999999996
+          ]
+        },
+        "battery_current": {
+          "status": "not_configured",
+          "value": 11.3,
+          "limit": null,
+          "note": "P/V pada 58.5 V"
+        },
+        "motor_current": {
+          "status": "not_evaluated",
+          "value": null,
+          "limit": null,
+          "note": "arus motor tidak dimodelkan simulator — butuh peta motor/torsi"
+        },
+        "time_limit": {
+          "status": "ok",
+          "value": 1537.2856788169036,
+          "limit": 1538.4615384615386
+        },
+        "max_speed": {
+          "status": "ok",
+          "value": 7.527777777777778,
+          "limit": 11.0
+        }
+      },
+      "violations": [],
+      "sim_reason": null
+    },
+    "n_candidates_checked": 701,
+    "corrected": true
+  },
+  "status": "OK",
+  "active": true,
+  "best": {
+    "v_low_kmh": 19.8,
+    "v_high_kmh": 27.4,
+    "burn_current_a": 11.3,
+    "v_low_mps": 5.5,
+    "v_high_mps": 7.611111111111111,
+    "burn_power_w": 661.0500000000001,
+    "burn_current_a_at_nominal_v": 11.3,
+    "nominal_voltage_v": 58.5,
+    "pred_wh_per_km": 3.6127890861672554,
+    "pred_energy_wh": 36.127890861672554,
+    "pred_drive_time_s": 1531.9260116137555,
+    "pred_total_time_s": 1531.9260116137555,
+    "finish_margin_s": 6.535526847783103,
+    "pred_race_avg_speed_mps": 6.527730402244322,
+    "v_peak_mps": 7.611111111111111,
+    "v_trough_mps": 5.5,
+    "burn_s_per_cycle": 4.2719034218455185,
+    "coast_s_per_cycle": 29.692651630695362,
+    "constraint_ok": true,
+    "constraints": {
+      "physics": {
+        "status": "ok",
+        "value": null,
+        "limit": null
+      },
+      "min_band": {
+        "status": "ok",
+        "value": 2.1111111111111107,
+        "limit": 1.5
+      },
+      "power_data_support": {
+        "status": "ok",
+        "value": 661.0500000000001,
+        "limit": [
+          138.168,
+          661.8800999999996
+        ]
+      },
+      "battery_current": {
+        "status": "not_configured",
+        "value": 11.3,
+        "limit": null,
+        "note": "P/V pada 58.5 V"
+      },
+      "motor_current": {
+        "status": "not_evaluated",
+        "value": null,
+        "limit": null,
+        "note": "arus motor tidak dimodelkan simulator — butuh peta motor/torsi"
+      },
+      "time_limit": {
+        "status": "ok",
+        "value": 1531.9260116137555,
+        "limit": 1538.4615384615386
+      },
+      "max_speed": {
+        "status": "ok",
+        "value": 7.611111111111111,
+        "limit": 11.0
+      }
+    }
+  },
+  "constraint_ok": true,
   "baseline_constant_speed": {
-    "speed_mps": 6.565,
-    "pred_wh_per_km": 4.083
+    "feasible": true,
+    "speed_mps": 6.513552274833199,
+    "start_power_w": 661.8800999999996,
+    "pred_wh_per_km": 6.184439569371868,
+    "pred_total_time_s": 1538.4615384615383,
+    "finish_margin_s": 2.2737367544323206e-13,
+    "cruise_power_w": 142.68978712087363,
+    "note": "SIMULASI pembanding (bukan pengukuran): jarak, batas waktu & model fisika sama. Model daya burn (alpha*F*v + beta) dikalibrasi dari fase burn/akselerasi; belum divalidasi pada kecepatan konstan — selisih vs pulse-and-glide bukan bukti lapangan."
   },
-  "ga_history": [
-    3.7734733492691532,
-    3.755966681668119,
-    3.755966681668119,
-    3.7502353869686393,
-    3.7401170062807148,
-    3.7374212038127106,
-    3.717401481930106,
-    3.717401481930106,
-    3.717401481930106,
-    3.717401481930106,
-    3.7101963448223905,
-    3.7101963448223905,
-    3.7101963448223905,
-    3.7098532967575935,
-    3.7098532967575935,
-    3.7098532967575935,
-    3.7082969159414056,
-    3.7082969159414056,
-    3.7082969159414056,
-    3.7082969159414056,
-    3.7082969159414056,
-    3.7082969159414056,
-    3.7077752313952765,
-    3.7077752313952765,
-    3.704817152690503,
-    3.704817152690503,
-    3.704817152690503,
-    3.704817152690503,
-    3.704817152690503,
-    3.704817152690503,
-    3.704817152690503,
-    3.704817152690503,
-    3.704817152690503,
-    3.704817152690503,
-    3.704817152690503,
-    3.704817152690503,
-    3.704817152690503,
-    3.704817152690503,
-    3.704817152690503,
-    3.704817152690503,
-    3.704817152690503,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506,
-    3.70397403532506
+  "sensitivity": [
+    {
+      "factor": "dt_s",
+      "value": 0.01,
+      "pred_wh_per_km": 3.612789077319815,
+      "finish_margin_s": 6.535529909517891,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "dt_s",
+      "value": 0.02,
+      "pred_wh_per_km": 3.6127890770578417,
+      "finish_margin_s": 6.53552914349325,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "dt_s",
+      "value": 0.05,
+      "pred_wh_per_km": 3.6127890861672554,
+      "finish_margin_s": 6.535526847783103,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "dt_s",
+      "value": 0.1,
+      "pred_wh_per_km": 3.6127891338766425,
+      "finish_margin_s": 6.535523056234069,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "burn_power_x",
+      "value": 0.9,
+      "pred_wh_per_km": 3.710066372783443,
+      "finish_margin_s": 6.401827727297132,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "burn_power_x",
+      "value": 1.1,
+      "pred_wh_per_km": 3.6002102532779596,
+      "finish_margin_s": 7.191737505335823,
+      "constraint_ok": false,
+      "violations": [
+        "power_data_support"
+      ]
+    },
+    {
+      "factor": "resistance_x",
+      "value": 0.8,
+      "pred_wh_per_km": 2.908527212508601,
+      "finish_margin_s": 5.526431823657504,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "resistance_x",
+      "value": 0.9,
+      "pred_wh_per_km": 3.283210410038321,
+      "finish_margin_s": 5.747486391286429,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "resistance_x",
+      "value": 1.1,
+      "pred_wh_per_km": 3.984693392363669,
+      "finish_margin_s": 7.5591385320535665,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "resistance_x",
+      "value": 1.2,
+      "pred_wh_per_km": 4.367950953985643,
+      "finish_margin_s": 7.573624888602808,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "alpha_x",
+      "value": 0.9,
+      "pred_wh_per_km": 3.2750960917956533,
+      "finish_margin_s": 7.193885257781403,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "alpha_x",
+      "value": 1.1,
+      "pred_wh_per_km": 4.032223366847999,
+      "finish_margin_s": 7.07275262611347,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "driver_delay_s",
+      "value": 0.0,
+      "pred_wh_per_km": 3.6127890861672554,
+      "finish_margin_s": 6.535526847783103,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "driver_delay_s",
+      "value": 0.5,
+      "pred_wh_per_km": 3.6932488157765184,
+      "finish_margin_s": 24.75434251461138,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "driver_delay_s",
+      "value": 1.0,
+      "pred_wh_per_km": 3.735348603553124,
+      "finish_margin_s": 43.021770199202365,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "driver_delay_s",
+      "value": 2.0,
+      "pred_wh_per_km": 3.7698108689972956,
+      "finish_margin_s": 76.10809412459867,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "min_avg_speed_mps",
+      "value": 6.25,
+      "pred_wh_per_km": 3.6127890861672554,
+      "finish_margin_s": 68.07398838624454,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "min_avg_speed_mps",
+      "value": 6.75,
+      "pred_wh_per_km": 3.6127890861672554,
+      "finish_margin_s": -50.44453013227394,
+      "constraint_ok": false,
+      "violations": [
+        "time_limit"
+      ]
+    },
+    {
+      "factor": "distance_x",
+      "value": 0.99,
+      "pred_wh_per_km": 3.64928190521945,
+      "finish_margin_s": 7.283336602461532,
+      "constraint_ok": true,
+      "violations": []
+    },
+    {
+      "factor": "distance_x",
+      "value": 1.01,
+      "pred_wh_per_km": 3.6546850621295772,
+      "finish_margin_s": 7.300742957150533,
+      "constraint_ok": true,
+      "violations": []
+    }
   ],
   "sensitivity_min_avg_speed": [
     {
       "min_avg_speed_mps": 5.0,
       "min_avg_speed_kmh": 18.0,
-      "pred_wh_per_km": 3.348,
-      "v_low_kmh": 14.7,
-      "v_high_kmh": 21.9,
-      "burn_power_w": 662.0
+      "feasible": true,
+      "pred_wh_per_km": 3.3147958460663376,
+      "v_low_kmh": 15.6,
+      "v_high_kmh": 22.8,
+      "burn_power_w": 661.8800999999996
     },
     {
       "min_avg_speed_mps": 5.5,
       "min_avg_speed_kmh": 19.8,
-      "pred_wh_per_km": 3.491,
-      "v_low_kmh": 16.7,
-      "v_high_kmh": 23.9,
-      "burn_power_w": 512.0
+      "feasible": true,
+      "pred_wh_per_km": 3.390642402769654,
+      "v_low_kmh": 15.6,
+      "v_high_kmh": 25.2,
+      "burn_power_w": 661.8800999999996
     },
     {
       "min_avg_speed_mps": 6.0,
       "min_avg_speed_kmh": 21.6,
-      "pred_wh_per_km": 3.644,
-      "v_low_kmh": 18.7,
-      "v_high_kmh": 25.9,
-      "burn_power_w": 587.0
+      "feasible": true,
+      "pred_wh_per_km": 3.5903120081243913,
+      "v_low_kmh": 18.0,
+      "v_high_kmh": 27.599999999999998,
+      "burn_power_w": 661.8800999999996
     },
     {
       "min_avg_speed_mps": 6.5,
       "min_avg_speed_kmh": 23.4,
-      "pred_wh_per_km": 3.808,
-      "v_low_kmh": 20.6,
-      "v_high_kmh": 27.8,
-      "burn_power_w": 662.0
+      "feasible": true,
+      "pred_wh_per_km": 3.650734525469885,
+      "v_low_kmh": 20.4,
+      "v_high_kmh": 27.599999999999998,
+      "burn_power_w": 661.8800999999996
     },
     {
       "min_avg_speed_mps": 7.0,
       "min_avg_speed_kmh": 25.2,
-      "pred_wh_per_km": 3.959,
-      "v_low_kmh": 22.6,
-      "v_high_kmh": 29.8,
-      "burn_power_w": 662.0
+      "feasible": true,
+      "pred_wh_per_km": 3.8683856137359838,
+      "v_low_kmh": 22.8,
+      "v_high_kmh": 29.999999999999996,
+      "burn_power_w": 661.8800999999996
     },
     {
       "min_avg_speed_mps": 7.5,
       "min_avg_speed_kmh": 27.0,
-      "pred_wh_per_km": 4.091,
-      "v_low_kmh": 22.6,
-      "v_high_kmh": 31.7,
-      "burn_power_w": 662.0
+      "feasible": true,
+      "pred_wh_per_km": 3.9809754503948573,
+      "v_low_kmh": 22.8,
+      "v_high_kmh": 32.4,
+      "burn_power_w": 661.8800999999996
     },
     {
       "min_avg_speed_mps": 8.0,
       "min_avg_speed_kmh": 28.8,
-      "pred_wh_per_km": 4.282,
-      "v_low_kmh": 24.5,
-      "v_high_kmh": 33.7,
-      "burn_power_w": 662.0
+      "feasible": true,
+      "pred_wh_per_km": 4.244710415876507,
+      "v_low_kmh": 25.2,
+      "v_high_kmh": 34.8,
+      "burn_power_w": 661.8800999999996
     },
     {
       "min_avg_speed_mps": 8.5,
       "min_avg_speed_kmh": 30.6,
-      "pred_wh_per_km": 4.491,
-      "v_low_kmh": 26.5,
-      "v_high_kmh": 35.7,
-      "burn_power_w": 662.0
+      "feasible": true,
+      "pred_wh_per_km": 4.337467659376572,
+      "v_low_kmh": 27.599999999999998,
+      "v_high_kmh": 34.8,
+      "burn_power_w": 661.8800999999996
     }
   ],
-  "best_real_run_same_track": {
+  "status_detail": {
+    "physics_feasible": true,
+    "race_constraints_ok": true,
+    "rules_verified": false,
+    "track_verified": false,
+    "vehicle_validated": false,
+    "basis": "PREDIKSI MODEL fisika (lintasan datar). Belum diverifikasi di kendaraan — lihat docs/VALIDATION.md"
+  },
+  "strategy_id": "028410cfa207758b",
+  "best_real_run_same_config": {
     "run_id": "2026_07_26_02_52_17",
     "drivetrain_id": "ratio_3300",
-    "wh_per_km_measured": 3.884,
-    "avg_moving_speed_mps": 6.457
+    "split": "train",
+    "wh_per_km_measured": 3.875351646629028,
+    "distance_m": 6078.429340675924,
+    "avg_moving_speed_mps": 6.462117571482526,
+    "coverage": 0.9969006097583416,
+    "n_comparable_runs_same_config": 3,
+    "note": "PENGUKURAN (data asli). Bukan uji A/B: kecepatan rata-rata/jarak berbeda dari skenario simulasi; run ini dipakai TRAINING model, jadi bukan bukti independen"
   },
-  "status": "PREDIKSI MODEL \u2014 belum diverifikasi di kendaraan. Parameter lomba masih ASUMSI"
+  "roundtrip_check": {
+    "ok": true,
+    "constraint_ok": true,
+    "wh_per_km_abs_diff": 0.0,
+    "finish_margin_s": 6.535526847783103
+  }
 }

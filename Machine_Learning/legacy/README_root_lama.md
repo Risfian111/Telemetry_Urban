@@ -1,3 +1,8 @@
+> **ARSIP HISTORIS — tidak berlaku untuk kode saat ini.**
+> Ini README lama di root repo (sebelum revisi 2026-12). Klaimnya (transfer function, 20 duty cycle, A*, 1.671 Wh/km, 43%)
+> **tidak dapat direproduksi** dengan data dan kode sekarang dan tidak boleh dikutip sebagai hasil.
+> Dokumentasi yang berlaku: `Machine_Learning/README.md`.
+
 <div align="center">
 
 # ⚡ SEM Driveline Optimizer

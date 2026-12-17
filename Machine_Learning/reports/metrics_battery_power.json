@@ -1,69 +1,230 @@
 {
-  "linear": {
-    "val_score": 0.728035435483165,
-    "val": {
-      "power_in_w": {
-        "mae": 144.6451001609968,
-        "rmse": 174.42688702133714,
-        "r2": 0.24107201059601546
+  "chosen": "physics_ctx",
+  "selection": "MAE Wh/km per run di VALIDATION (bobot sama per run)",
+  "models": {
+    "linear": {
+      "val_score": 1.140404940717197,
+      "val": {
+        "power_in_w": {
+          "mae": 118.70458479042568,
+          "rmse": 145.02413421385168,
+          "r2": 0.46894603461197903,
+          "bias": -1.4253903337203926,
+          "p95_abs_err": 271.97758640571726,
+          "max_abs_err": 717.302905676093,
+          "n": 33517
+        }
+      },
+      "val_energy": {
+        "n_runs": 4,
+        "weighting": "rata-rata per run (bobot sama)",
+        "mae_wh_per_km": 1.140404940717197,
+        "rmse_wh_per_km": 1.5950128672882682,
+        "bias_wh_per_km": -0.3936677665691147,
+        "mean_abs_pct": 17.734147954998704,
+        "worst_run": "2026_03_11_01_11_26",
+        "worst_err_wh_per_km": -3.0074774206774584
+      },
+      "test": {
+        "power_in_w": {
+          "mae": 110.11799977492606,
+          "rmse": 136.95974929592583,
+          "r2": 0.41369843624759073,
+          "bias": 11.771738254749607,
+          "p95_abs_err": 272.77951981073,
+          "max_abs_err": 854.7756545095291,
+          "n": 44266
+        }
+      },
+      "test_energy": {
+        "n_runs": 5,
+        "weighting": "rata-rata per run (bobot sama)",
+        "mae_wh_per_km": 0.981633717926975,
+        "rmse_wh_per_km": 1.0766165917048371,
+        "bias_wh_per_km": 0.614376531815123,
+        "mean_abs_pct": 22.057803218457774,
+        "worst_run": "300_gbt",
+        "worst_err_wh_per_km": 1.7680752965968893
       }
     },
-    "test": {
-      "power_in_w": {
-        "mae": 132.8309796655346,
-        "rmse": 162.76246768187835,
-        "r2": 0.1805935185459756
-      }
-    }
-  },
-  "hgb": {
-    "val_score": 0.2738557179693332,
-    "val": {
-      "power_in_w": {
-        "mae": 54.40928535167692,
-        "rmse": 97.70388262347566,
-        "r2": 0.7618791881418683
-      }
-    },
-    "test": {
-      "power_in_w": {
-        "mae": 58.254322869347334,
-        "rmse": 104.04114996323227,
-        "r2": 0.6651878951908197
-      }
-    }
-  },
-  "mlp": {
-    "val_score": 0.27729123285211416,
-    "val": {
-      "power_in_w": {
-        "mae": 55.09184882332258,
-        "rmse": 97.11103174492048,
-        "r2": 0.764760175679178
-      }
-    },
-    "test": {
-      "power_in_w": {
-        "mae": 57.616525438288875,
-        "rmse": 102.18860295747326,
-        "r2": 0.6770050090867921
-      }
-    }
-  },
-  "physics": {
-    "val_score": 0.22798001849346225,
-    "val": {
-      "power_in_w": {
-        "mae": 45.29476314268674,
-        "rmse": 164.02193900968373,
-        "r2": 0.3289149048460336
+    "hgb": {
+      "val_score": 0.6189029293493511,
+      "val": {
+        "power_in_w": {
+          "mae": 50.86178562762245,
+          "rmse": 91.6962053084096,
+          "r2": 0.7876947077431838,
+          "bias": -4.163793813617395,
+          "p95_abs_err": 210.4315468653742,
+          "max_abs_err": 569.5686862780376,
+          "n": 33517
+        }
+      },
+      "val_energy": {
+        "n_runs": 4,
+        "weighting": "rata-rata per run (bobot sama)",
+        "mae_wh_per_km": 0.6189029293493511,
+        "rmse_wh_per_km": 0.814953505533328,
+        "bias_wh_per_km": -0.40323832789055136,
+        "mean_abs_pct": 9.617060700009073,
+        "worst_run": "2026_03_11_01_11_26",
+        "worst_err_wh_per_km": -1.477261642364238
+      },
+      "test": {
+        "power_in_w": {
+          "mae": 55.06273807204914,
+          "rmse": 99.48386580739646,
+          "r2": 0.6906568854368111,
+          "bias": 6.911596419572816,
+          "p95_abs_err": 236.8583509918114,
+          "max_abs_err": 781.8572149759478,
+          "n": 44266
+        }
+      },
+      "test_energy": {
+        "n_runs": 5,
+        "weighting": "rata-rata per run (bobot sama)",
+        "mae_wh_per_km": 0.5027681915789569,
+        "rmse_wh_per_km": 0.7330029118940707,
+        "bias_wh_per_km": 0.5027681915789569,
+        "mean_abs_pct": 10.243576518719495,
+        "worst_run": "running_4_pocan_15_maret_2026",
+        "worst_err_wh_per_km": 1.5398166320188265
       }
     },
-    "test": {
-      "power_in_w": {
-        "mae": 57.351130101153274,
-        "rmse": 175.74123000727826,
-        "r2": 0.04470349931800632
+    "mlp": {
+      "val_score": 0.6050520690163094,
+      "val": {
+        "power_in_w": {
+          "mae": 52.55294106698862,
+          "rmse": 91.32382470618879,
+          "r2": 0.7894155607119078,
+          "bias": 0.6222458772732387,
+          "p95_abs_err": 205.66977106933595,
+          "max_abs_err": 578.3665771484375,
+          "n": 33517
+        }
+      },
+      "val_energy": {
+        "n_runs": 4,
+        "weighting": "rata-rata per run (bobot sama)",
+        "mae_wh_per_km": 0.6050520690163094,
+        "rmse_wh_per_km": 0.6898535479203536,
+        "bias_wh_per_km": -0.17100931295146682,
+        "mean_abs_pct": 10.485831602603463,
+        "worst_run": "2026_03_11_01_11_26",
+        "worst_err_wh_per_km": -1.1173963900602737
+      },
+      "test": {
+        "power_in_w": {
+          "mae": 55.54695834986613,
+          "rmse": 97.46856559595341,
+          "r2": 0.7030630130704181,
+          "bias": 10.53928297359422,
+          "p95_abs_err": 226.390881942749,
+          "max_abs_err": 780.3429278945922,
+          "n": 44266
+        }
+      },
+      "test_energy": {
+        "n_runs": 5,
+        "weighting": "rata-rata per run (bobot sama)",
+        "mae_wh_per_km": 0.6566585425735544,
+        "rmse_wh_per_km": 0.8644517311112407,
+        "bias_wh_per_km": 0.6566585425735544,
+        "mean_abs_pct": 13.745871884876772,
+        "worst_run": "running_4_pocan_15_maret_2026",
+        "worst_err_wh_per_km": 1.7681495184295302
+      }
+    },
+    "physics": {
+      "val_score": 0.4053854764684817,
+      "val": {
+        "power_in_w": {
+          "mae": 33.98704471787503,
+          "rmse": 96.6341357721767,
+          "r2": 0.7642133418425527,
+          "bias": -4.754073195434691,
+          "p95_abs_err": 226.81999999999942,
+          "max_abs_err": 703.0474600165528,
+          "n": 33517
+        }
+      },
+      "val_energy": {
+        "n_runs": 4,
+        "weighting": "rata-rata per run (bobot sama)",
+        "mae_wh_per_km": 0.4053854764684817,
+        "rmse_wh_per_km": 0.5552803788609697,
+        "bias_wh_per_km": -0.3434781286512461,
+        "mean_abs_pct": 6.078174567122516,
+        "worst_run": "2026_03_11_01_11_26",
+        "worst_err_wh_per_km": -0.975080745981324
+      },
+      "test": {
+        "power_in_w": {
+          "mae": 46.570743949090705,
+          "rmse": 112.75353185386818,
+          "r2": 0.6026296519761369,
+          "bias": 3.999914723822299,
+          "p95_abs_err": 278.8405092110755,
+          "max_abs_err": 1040.6978713033338,
+          "n": 44266
+        }
+      },
+      "test_energy": {
+        "n_runs": 5,
+        "weighting": "rata-rata per run (bobot sama)",
+        "mae_wh_per_km": 0.5043768704492246,
+        "rmse_wh_per_km": 0.8183284244399216,
+        "bias_wh_per_km": 0.4392240729091664,
+        "mean_abs_pct": 10.116537006735108,
+        "worst_run": "running_4_pocan_15_maret_2026",
+        "worst_err_wh_per_km": 1.7583030036655276
+      }
+    },
+    "physics_ctx": {
+      "val_score": 0.35855357021807405,
+      "val": {
+        "power_in_w": {
+          "mae": 33.7867663670482,
+          "rmse": 95.95415044246715,
+          "r2": 0.7675199863334884,
+          "bias": -3.8224996460118454,
+          "p95_abs_err": 219.47841560751075,
+          "max_abs_err": 726.3845919340704,
+          "n": 33517
+        }
+      },
+      "val_energy": {
+        "n_runs": 4,
+        "weighting": "rata-rata per run (bobot sama)",
+        "mae_wh_per_km": 0.35855357021807405,
+        "rmse_wh_per_km": 0.4033197564596417,
+        "bias_wh_per_km": -0.03451254886495904,
+        "mean_abs_pct": 6.2481978972997325,
+        "worst_run": "2026_03_11_01_11_26",
+        "worst_err_wh_per_km": 0.5461707564714009
+      },
+      "test": {
+        "power_in_w": {
+          "mae": 48.64832581143004,
+          "rmse": 114.97002664920541,
+          "r2": 0.5868531823628134,
+          "bias": 7.653026377680394,
+          "p95_abs_err": 275.99466065493954,
+          "max_abs_err": 1126.3242700513101,
+          "n": 44266
+        }
+      },
+      "test_energy": {
+        "n_runs": 5,
+        "weighting": "rata-rata per run (bobot sama)",
+        "mae_wh_per_km": 1.2225441241576298,
+        "rmse_wh_per_km": 1.8299705849130266,
+        "bias_wh_per_km": 1.0473621618130486,
+        "mean_abs_pct": 20.66887604238198,
+        "worst_run": "running_5_ppns_2026_04_07_01_33_52",
+        "worst_err_wh_per_km": 3.7995537600811304
       }
     }
   }

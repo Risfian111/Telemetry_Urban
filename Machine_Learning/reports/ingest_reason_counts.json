@@ -1,0 +1,9 @@
+{
+  "GPS_INSUFFICIENT": 1,
+  "SCHEMA": 1,
+  "NON_NUMERIC": 4,
+  "DUPLICATE": 4,
+  "NO_ENERGY": 1,
+  "OK_FIT": 29,
+  "OK_COMPARABLE": 28
+}
