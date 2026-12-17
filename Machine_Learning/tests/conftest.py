@@ -1,66 +1,45 @@
-"""Fixture data sintetis berformat log VESC, dibangkitkan dari parameter fisika yang DIKETAHUI."""
+"""Fixture bersama. Data sintetis dibangkitkan oleh src/synthetic.py (dipakai juga oleh `main.py demo`)."""
 from __future__ import annotations
 
 import copy
-from pathlib import Path
 
-import numpy as np
-import pandas as pd
 import pytest
 
-from src.config import load_settings
+from src.config import load_settings, load_yaml
+from src.models.physics import PhysicsPowerModel
+from src.synthetic import TRUE, simulate_run, write_vesc_csv  # noqa: F401  (diekspor ke modul tes)
 
-TRUE = {"c0": 0.06, "c2": 0.0004, "alpha": 140.0, "beta": 150.0}
-
-
-def simulate_run(seed: int = 0, duration_s: float = 900, dt: float = 0.1, p_burn: float = 500.0,
-                 v_low: float = 5.5, v_high: float = 7.5, start_ms: float = 36_000_000,
-                 lat0: float = -7.35, lon0: float = 112.7894) -> pd.DataFrame:
-    """Pulse-and-glide sintetis; GPS 1 Hz dengan noise kecil; kolom ala VESC."""
-    rng = np.random.default_rng(seed)
-    n = int(duration_s / dt)
-    v, burn = 0.0, True
-    rows, wh = [], 0.0
-    gps_v, gps_t = 0.0, -1.0
-    for k in range(n):
-        t = k * dt
-        r = TRUE["c0"] + TRUE["c2"] * v * v
-        if burn:
-            vv = max(v, 0.3)
-            a = min((p_burn - TRUE["beta"]) / (TRUE["alpha"] * vv) - r, 1.0)
-            p = TRUE["alpha"] * (a + r) * vv + TRUE["beta"]
-            if v >= v_high:
-                burn = False
-        else:
-            a, p = -r, 0.0
-            if v <= v_low:
-                burn = True
-        v = max(v + a * dt, 0.0)
-        volt = 58.5 + rng.normal(0, 0.05)
-        i_in = p / volt
-        wh += p * dt / 3600
-        if t - gps_t >= 1.0 - 1e-9:              # fix GPS baru tiap 1 s
-            gps_t, gps_v = t, v + rng.normal(0, 0.02)
-        duty = 0.6 if p > 0 else 0.0
-        erpm = 700 * v if p > 0 else 0.0
-        rows.append({
-            "ms_today": start_ms + t * 1000, "input_voltage": volt, "current_in": i_in,
-            "current_motor": i_in / duty if duty else 0.0, "duty_cycle": duty, "erpm": erpm,
-            "watt_hours_used": wh, "gnss_posTime": round(gps_t, 3), "gnss_gVel": gps_v,
-            "gnss_lat": lat0 + 1e-5 * np.sin(t / 60), "gnss_lon": lon0 + 1e-5 * np.cos(t / 60),
-            "speed_meters_per_sec": v * 3.1,      # sengaja salah skala, seperti VESC asli
-        })
-    return pd.DataFrame(rows)
-
-
-def write_vesc_csv(df: pd.DataFrame, p: Path) -> Path:
-    df.to_csv(p, sep=";", index=False)
-    return p
+# Parameter fisika ACUAN = physics.json pada commit audit f44eac0 (Pocan + ratio_3300).
+# Dipakai untuk tes strategi agar hasil tidak bergantung pada artefak yang bisa dilatih ulang.
+REF_PHYSICS = {
+    "c0": 0.0650657701937799, "c2": 0.0002521093838348289, "alpha": 133.93648546485997,
+    "beta": 157.5423048219555, "accel_max_mps2": 1.247196138819862,
+    "burn_power_range_w": [207.3568, 654.912],
+    "track_coast": {"pocan": {"c0": 0.05419647159427895, "c2": 0.00040546871489940294, "n_points": 6917}},
+    "drivetrain_burn": {"ratio_3300": {"alpha": 176.95990423251, "beta": 10.730339291793793, "n_segments": 43,
+                                       "runs": [], "burn_power_range_w": [136.489, 662.3896],
+                                       "accel_max_mps2": 1.2223989120630883}},
+}
 
 
 @pytest.fixture
 def cfg():
     return copy.deepcopy(load_settings())
+
+
+@pytest.fixture
+def track_cfg():
+    return copy.deepcopy(load_yaml("track.yaml"))
+
+
+@pytest.fixture
+def rules_cfg():
+    return copy.deepcopy(load_yaml("competition_rules.yaml"))
+
+
+@pytest.fixture
+def ref_physics():
+    return PhysicsPowerModel.from_dict(copy.deepcopy(REF_PHYSICS))
 
 
 @pytest.fixture

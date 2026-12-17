@@ -20,5 +20,14 @@ def load_settings() -> dict[str, Any]:
 
 
 def path(cfg: dict[str, Any], key: str) -> Path:
-    """Resolve paths.<key> menjadi absolute path."""
+    """Resolve paths.<key> menjadi absolute path (path absolut dipakai apa adanya)."""
     return ROOT / cfg["paths"][key]
+
+
+def apply_output_root(cfg: dict[str, Any], root: Path) -> dict[str, Any]:
+    """Arahkan semua KELUARAN (processed, artifacts, reports) ke folder lain; raw tidak diubah."""
+    root = Path(root).resolve()
+    cfg["paths"]["processed_dir"] = str(root / "data" / "processed")
+    cfg["paths"]["artifacts_dir"] = str(root / "models" / "artifacts")
+    cfg["paths"]["reports_dir"] = str(root / "reports")
+    return cfg

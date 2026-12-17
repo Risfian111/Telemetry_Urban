@@ -1,177 +1,197 @@
-# ML Telemetri & Strategi — Nogogeni Electric
+# ML Telemetri & Strategi — Nogogeni Urban Electric
+
+Untuk: tim Electrical & Propulsion dan driver Nogogeni Urban.
 
 Pipeline untuk log VESC mobil listrik Nogogeni:
 
-1. Membersihkan log mentah.
-2. Memodelkan konsumsi energi dari data asli.
-3. Mencari strategi **pulse-and-glide** (gas, lalu meluncur) paling hemat.
-4. Menyajikan rekomendasi live ke dashboard (`server.js`).
+1. **ingest**: membersihkan log, memvalidasi waktu dan GPS, menghitung energi dan jarak pada interval yang sama, membuat laporan kualitas per file.
+2. **train**: model fisika (hambatan per lintasan, burn per drivetrain, ketidakpastian bootstrap) dan model ML. Model dipilih berdasarkan data **validasi**.
+3. **optimize**: strategi **pulse-and-glide** (GAS sampai `v_high`, LEPAS sampai `v_low`) yang memenuhi batas waktu dan batas kendaraan.
+4. **serve**: API saran untuk dashboard (`server.js`). Kontrak di [docs/INTEGRATION.md](docs/INTEGRATION.md).
 
-> Semua angka strategi di sini adalah **prediksi model**. Penghematan nyata harus dibuktikan dengan uji jalan.
-> Parameter lomba (kecepatan rata-rata minimum, panjang lap) masih **ASUMSI** sampai diisi dari rulebook.
+> **Hanya saran ke driver.** Tidak ada perintah ke VESC, CAN atau UART.
+> Angka strategi adalah **PREDIKSI model** dan belum diverifikasi di kendaraan. Rencana pembuktian ada di [docs/VALIDATION.md](docs/VALIDATION.md).
+> Aturan lomba di `config/competition_rules.yaml` masih kosong (`verified: false`), sehingga batas waktu memakai **asumsi** `track.yaml`.
 
-## Cara pakai
+## 1. Instalasi
+
+**Windows PowerShell**
+
+```powershell
+cd Telemetry_Urban\Machine_Learning
+py -3.10 -m venv .venv
+.\.venv\Scripts\Activate.ps1          # jika diblokir: Set-ExecutionPolicy -Scope Process Bypass
+python -m pip install --upgrade pip
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+```
+
+**Linux / macOS**
 
 ```bash
-cd Machine_Learning
-.venv\Scripts\activate            # atau: python -m venv .venv && pip install -r requirements.txt
-python main.py all                # ingest + train + optimize (~3 menit, CPU)
-python main.py serve              # server di http://127.0.0.1:8001 (dipanggil server.js)
-python -m pytest -q tests         # 32 test
+cd Telemetry_Urban/Machine_Learning
+python3.10 -m venv .venv && source .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
 ```
 
-Perintah terpisah: `ingest`, `train`, `optimize`, `serve`.
+## 2. Perintah
 
-Log VESC baru cukup ditaruh di `data/raw/` (CSV VESC, pemisah `;`), lalu jalankan `python main.py all`.
+| Perintah | Isi |
+|---|---|
+| `python main.py demo` | Demo lengkap dengan **6 run SINTETIS** (±30 s) → `demo_output/`. Tanpa mobil dan tanpa broker |
+| `python main.py ingest` | Membaca `data/raw/*.csv` → `data/processed/`, `reports/ingest_report.csv` |
+| `python main.py train` | Model fisika + ML → `models/artifacts/`, `reports/metrics_*.json` |
+| `python main.py optimize` | Strategi → `reports/strategy.json` (exit code 2 bila status bukan OK) |
+| `python main.py all` | ingest + train + optimize (±3–4 menit di CPU untuk 40 log) |
+| `python main.py serve` | API di `http://127.0.0.1:8001` |
 
-## Alur
+Opsi umum:
+- `--raw-dir <folder>`: folder log mentah.
+- `--output-root <folder>`: semua keluaran (processed, artifacts, reports) ditulis ke folder terpisah, sehingga hasil resmi tidak tertimpa.
 
+```powershell
+python main.py all --raw-dir D:\log_vesc --output-root D:\hasil_coba
+python main.py serve --output-root D:\hasil_coba --port 8011
 ```
-data/raw/*.csv ──ingest──▶ data/processed/telemetry_clean.csv + split.json
-                          reports/ingest_report.csv  (status & Wh/km per file)
-        ──train──▶ models/artifacts/physics.json            (model fisika)
-                   models/artifacts/<task>/model.joblib + metadata.json
-                   reports/metrics_*.json, energy_test_runs.csv, figures/
-        ──optimize──▶ reports/strategy.json, figures/strategy.png
-        ──serve──▶ POST /predict  →  server.js → event socket 'aiStrategy'
+
+Pengujian:
+
+```powershell
+python -m pytest -q tests                              # unit + regresi (data sintetis & fixture)
+node --test integration/strategy_client.test.js        # logika indikator di sisi dashboard
 ```
+
+## 3. Menambah log baru
+
+1. Salin CSV VESC (pemisah `;`) ke `data/raw/`, atau ke folder sendiri lalu pakai `--raw-dir`. **Jangan** buka lalu save ulang file di Excel, karena angkanya bisa rusak (ditolak sebagai `NON_NUMERIC`).
+2. Jalankan `python main.py all --output-root <folder baru>`.
+3. Buka `<folder>/reports/ingest_report.csv` dan `ingest_reason_counts.json` untuk melihat file yang ditolak beserta alasannya.
+4. Jika hasilnya bagus, jalankan ulang tanpa `--output-root` untuk memperbarui hasil resmi.
+
+CSV mentah, `.joblib` dan `data/processed/` **tidak** masuk Git (lihat `.gitignore`).
+
+## 4. Cara membaca laporan
+
+### `reports/ingest_report.csv` (satu baris per file)
+
+| Kolom | Arti |
+|---|---|
+| `status` | `ok`, `rejected` atau `duplicate`. `reason_codes`: `SCHEMA`, `NON_NUMERIC`, `NO_TIME`, `NO_ENERGY`, `ENERGY_INCONSISTENT`, `GPS_INSUFFICIENT`, `NOT_MOVING`, `DUPLICATE`, `OVERLAP` |
+| `n_sessions`, `n_midnight_rollovers`, `n_clock_resets` | Waktu GPS (ms-of-day) yang melewati tengah malam disambung; reset jam memulai sesi baru |
+| `n_vesc_gaps`, `vesc_gap_s` | Celah log VESC > 1 s. Interval ini **tidak** dihitung untuk energi maupun jarak |
+| `fix_reject_counts` | Fix GPS yang ditolak: `no_fix_postime`, `coords`, `speed_out_of_range`, `hacc`, `latency`, `order`, `frozen`, `spike`, `short_segment` |
+| `coverage` | Fraksi waktu yang punya data VESC dan GPS valid sekaligus |
+| `wh_out_valid`, `wh_regen_valid` | Energi keluar dan regen pada interval valid |
+| `wh_comparable`, `distance_m` | Energi bersih dan jarak pada **interval yang sama** |
+| `wh_per_km`, `km_per_kwh` | Konsumsi. Kosong (`null`) bila jarak 0, tidak pernah NaN di JSON |
+| `fit_ok` / `comparable` | Layak dipakai fit model / layak dibandingkan antar sesi. Alasannya ada di `comparable_reasons` |
+
+### `reports/strategy.json` (schema 2)
+
+- `status`:
+  - `OK`
+  - `INFEASIBLE`: tidak ada kandidat yang memenuhi batas; `best = null`.
+  - `BLOCKED`: hanya ada parameter gabungan dan `allow_pooled_fallback: false`.
+  - `CONFIG_ERROR`: konfigurasi tidak valid.
+- `best`: nilai **yang ditampilkan ke driver** (sudah dibulatkan 0.1 km/h dan 0.1 A, lalu disimulasikan ulang).
+- `constraints`: status tiap batas.
+  - `ok` / `violated`.
+  - `not_configured`: batas belum diisi.
+  - `not_evaluated`: simulator tidak memodelkannya, misalnya arus motor.
+- `internal_optimum`: hasil GA sebelum pembulatan. `rounding`: alasan nilai tampilan bisa berbeda dari pembulatan terdekat.
+- `status_detail`: fisika layak / batas lomba terpenuhi / aturan terverifikasi / kendaraan tervalidasi. Keempatnya **terpisah**.
+- `sensitivity`: perubahan Wh/km dan margin waktu bila dt, daya, hambatan, α, delay driver, syarat kecepatan atau jarak diubah.
+- `baseline_constant_speed`: pembanding **SIMULASI**. Model daya burn (α·F·v + β) dikalibrasi dari fase burn, sehingga angka kecepatan konstan adalah ekstrapolasi.
+- `best_real_run_same_config`: run **AKTUAL** terbaik dengan konfigurasi yang sama. Ini bukan uji A/B, dan run tersebut ikut dipakai training.
+- `strategy_last_valid.json`: strategi OK terakhir. Hanya untuk arsip; API **tidak** memakainya bila strategi terbaru gagal.
+
+### `reports/metrics_*.json`, `energy_val_runs.csv`, `energy_test_runs.csv`
+
+- Model dipilih berdasarkan **validasi**:
+  - `battery_power`: MAE Wh/km per run.
+  - `motor_current`: MAE ternormalisasi.
+- Angka test dihitung **setelah** pemilihan model.
+- Ambang anomali arus = kuantil 99.5% |residual| di validasi.
+
+## 5. Satuan dan asumsi
+
+| Besaran | Satuan | Catatan |
+|---|---|---|
+| Kecepatan internal | m/s | Hanya dari GPS (`gnss_gVel`). Kecepatan VESC/roda tidak dipakai (rasio erpm/v berubah 188–7665 antar sesi) |
+| `gnss_posTime` | ms sejak tengah malam (UTC) | −1 = tidak ada fix |
+| Daya, energi | W, Wh | Baterai: `input_voltage × current_in` |
+| α (`alpha`) | kg (= M/η) | Tanpa massa aktual, efisiensi tidak bisa dipisahkan |
+| β (`beta`) | W | Rugi tetap saat burn |
+| c0, c2 | m/s², 1/m | Perlambatan coast = c0 + c2·v² |
+
+Asumsi yang harus diganti dengan data resmi (`config/track.yaml`, `config/competition_rules.yaml`):
+- Panjang lap 1000 m × 10 lap.
+- Rata-rata minimum 6.5 m/s.
+- Latency GPS, reaksi driver dan margin waktu = 0 ("BELUM DIUKUR").
+- Tegangan nominal 58.5 V.
+- Batas arus baterai/motor belum diisi.
+
+## 6. Hasil saat ini (data aktual s/d 26 Juli 2026, 40 file)
+
+- **Ingest:**
+  - 29 file layak fit, 28 layak dibandingkan.
+  - Ditolak: 1 `GPS_INSUFFICIENT`, 1 `SCHEMA`, 4 `NON_NUMERIC`, 1 `NO_ENERGY`, 4 `DUPLICATE`.
+- **Fisika:**
+  - Hambatan coast di Pocan: c0 = 0.053 m/s², c2 = 0.00042 /m.
+  - Burn `ratio_3300`: α = 159 kg, β = 69 W (45 segmen, 4 run, data paling sedikit).
+  - Ketidakpastian bootstrap ada di `reports/physics_fit.json`.
+- **Pemilihan model `battery_power`:**
+  - Terpilih `physics_ctx` (fisika + konteks lintasan/drivetrain), berdasarkan MAE Wh/km per run di validasi.
+  - MAE daya per baris di test: 49 W (HGB 55 W).
+- **Strategi** (Pocan, `ratio_3300`, asumsi 6.5 m/s), **SIMULASI**:
+  - GAS di ≤ 19.8 km/h sampai 27.4 km/h, arus ~11.3 A.
+  - Konsumsi 3.61 Wh/km, margin waktu 6.5 s.
+  - Pembanding **AKTUAL**: run terbaik dengan konfigurasi sama 3.88 Wh/km (rata-rata 3 run: 4.01 ± 0.18).
+- **Sensitivitas:**
+  - Hambatan ±20% → 2.91–4.37 Wh/km.
+  - Delay driver 1 s → 3.74 Wh/km.
+  - Syarat 6.75 m/s → ambang ini melanggar batas waktu.
+
+## 7. Keterbatasan
+
+- Lintasan dianggap datar. Tidak ada model pengereman di tikungan, tanjakan, angin, sag tegangan, atau konsumsi aksesori.
+- Burn dimodelkan sebagai daya konstan. Arus motor dan torsi tidak dimodelkan (`motor_current: not_evaluated`).
+- Daya burn dibatasi ke rentang yang pernah teramati di drivetrain tersebut (tanpa ekstrapolasi).
+- Energi dan jarak berasal dari sensor VESC dan GPS di mobil. **Belum ada pengukuran independen.**
+- `.joblib` terikat versi scikit-learn. Jika versinya berganti, jalankan ulang `python main.py train`.
+
+## 8. Troubleshooting
+
+| Gejala | Penyebab / solusi |
+|---|---|
+| `pytest` crash `NodeId._str_cache` | Gunakan pytest < 9.2 (sudah di `requirements.txt`) |
+| `optimize` exit code 2 | Lihat `status` dan `infeasible.reason` di `strategy.json`. Biasanya batas waktu terlalu ketat, bounds tidak cocok dengan data, atau parameter lintasan/drivetrain tidak ada |
+| API selalu `UNAVAILABLE` | Baca `recommendation.reasons`. Di mode live, wajib ada `gps_valid` dan `timestamp_ms` yang segar (< 2 s) |
+| `/health` → `limited` | Model atau strategi tidak ada atau tidak cocok. Lihat `limited_reasons` |
+| Strategi demo ditolak live | Memang disengaja (`SYNTHETIC_STRATEGY_NOT_FOR_LIVE`) |
+| Banyak file `NON_NUMERIC` | CSV di-save ulang lewat Excel. Ambil file asli dari SD card |
+
+## 9. Struktur
 
 | Folder | Isi |
 |---|---|
-| `src/data/` | Ingest, quality gate, deteksi lintasan, split per run |
-| `src/models/` | `physics.py` (model fisika), `registry.py` (linear / HGB / MLP) |
-| `src/training/` | Training, evaluasi, dan simpan artefak |
-| `src/optimization/` | Simulator + GA pulse-and-glide |
-| `src/inference/` | Predictor + server Flask |
-| `config/` | `settings.yaml`, `track.yaml` (ASUMSI lomba), `competition_rules.yaml` (TODO) |
-| `legacy/` | Kode lama (skema F1, ×500, scaler salah). Tidak dipakai, disimpan untuk referensi |
-| `docs/AUDIT_2026-08-12.md` | Audit yang menjadi dasar refactor ini |
+| `src/data/` | `ingest.py` (timebase, validasi GPS, energi, laporan), `split.py` (split per run + coverage) |
+| `src/models/` | `physics.py`, `registry.py` (linear / HGB / MLP) |
+| `src/training/` | `pipeline.py` (train, seleksi di validasi, provenance) |
+| `src/optimization/` | `race.py` (spesifikasi lomba), `simulator.py` (RK4 + coast analitik), `strategy.py` (GA + grid, pembulatan, sensitivitas) |
+| `src/inference/` | `predictor.py` (kontrak v2), `server.py` (Flask) |
+| `src/synthetic.py`, `src/demo.py` | Generator run sintetis (berlabel) dan demo |
+| `integration/` | Klien referensi JS beserta tesnya, serta pemeriksa `server.js` dan `Mobile.html` |
+| `docs/` | `INTEGRATION.md`, `VALIDATION.md`, `REVISI_2026-12.md`, audit lama |
+| `legacy/` | Kode dan README lama. Tidak dipakai, hanya untuk referensi |
 
-## Keputusan penting & alasannya (dari inspeksi data asli)
+## 10. Roadmap
 
-**Kecepatan diambil dari GPS (`gnss_gVel`), bukan dari `speed_meters_per_sec` VESC.**
-Rasio erpm/speed VESC berubah 188–7665 antar file karena setting roda/gear di VESC berbeda tiap sesi. Kecepatan 30 m/s (108 km/h) yang ada di dataset lama itu salah. Kecepatan GPS selalu ~6–7 m/s.
-
-**Quality gate per file:**
-
-| Kasus | Jumlah file | Cara dideteksi / ditangani |
-|---|---|---|
-| Di-save ulang lewat Excel (angka jadi `703.000.021`, Wh ×10) | 4 | Cek sel non-numerik + ΔWh VESC vs ∫V·I dt |
-| Duplikat isi (beda nama) | 4 | Dibuang lewat hash MD5. Tanpa ini, run yang sama bisa masuk train *dan* test |
-| Skema lain (`295 gbt`, hasil olahan Excel) | 1 | Ditolak (kolom wajib tidak ada) |
-| Tanpa energi | 1 | Ditolak |
-
-Dari 40 file (termasuk 4 log 26 Juli 2026), **29 run valid**. Satu log Juli ditolak karena GPS valid hanya 10%.
-
-**Split per run**, distratifikasi per lintasan (Pocan / PPNS / GBT, terdeteksi otomatis dari GPS). Tidak ada split per baris.
-
-**Dua model terpisah:**
-
-- **`battery_power`**: daya baterai dari (kecepatan, akselerasi). Input inilah yang bisa direncanakan strategi.
-- **`motor_current`**: arus dari (duty, tegangan, erpm). Dipakai untuk residual monitoring bila input lengkap tersedia.
-
-**Model fisika**, dengan parameter yang di-fit dari data lomba:
-
-- Segmen **coast** (arus ≈ 0) berfungsi sebagai uji coast-down: `dv/dt = −(c0 + c2·v²)`.
-- Segmen **burn** di-fit lewat neraca energi per segmen: `∫P dt = α·[Δ½v² + ∫(c0+c2v²)v dt] + β·T`.
-- Fit per baris tidak dipakai: akselerasi dari GPS 1 Hz terlalu bising sehingga slope-nya bias ke nol (sempat menghasilkan M/η = 43 kg, mustahil).
-- Coast di-fit per **lintasan**; burn (α, β) di-fit per **drivetrain**.
-- Drivetrain dikenali dari rasio erpm / kecepatan GPS saat burn (`drivetrains` di `settings.yaml`).
-
-## Hasil (data s/d 26 Juli 2026, seed 42)
-
-**Temuan utama: konfigurasi drivetrain menentukan efisiensi.**
-
-| Drivetrain (rasio erpm/v) | Kapan dipakai | α = M/η | β (rugi tetap saat burn) | Wh/km terukur di Pocan |
-|---|---|---|---|---|
-| `ratio_3300` | GBT 2025, Pocan Juli 2026 | 177 kg | **11 W** | **3.88–4.21** |
-| `ratio_1070` | Maret 2026 | 123 kg | 191 W | 4.63–6.24 |
-| `ratio_700` | April 2026 | 142 kg | 139 W | 4.31–5.35 |
-
-- Dengan `ratio_3300`, hampir tidak ada rugi tetap. Kemungkinan motor berputar lebih cepat dengan arus lebih kecil, sehingga rugi I²R turun.
-- **Jangan kembali ke rasio rendah tanpa alasan kuat.**
-- Catatan: α/β `ratio_3300` berasal dari 43 segmen burn saja, jadi ketidakpastiannya lebih besar dari dua drivetrain lain.
-
-**Hambatan coast per lintasan**, sebagai perlambatan saat meluncur di 7 m/s:
-
-| Lintasan | Perlambatan di 7 m/s | Keterangan |
-|---|---|---|
-| Pocan | 0.074 m/s² | Crr ≈ 0.0055 |
-| GBT | 0.076 m/s² | |
-| PPNS | 0.160 m/s² | Tikungan rapat. Wh/km di PPNS 7–9.6, tidak bisa dibandingkan langsung dengan Pocan |
-
-**Prediksi energi run TEST hanya dari jejak kecepatan GPS** (`reports/energy_test_runs.csv`):
-
-| Model | Error |
-|---|---|
-| HGB | +3.6% s/d +32% |
-| Fisika | +3.0% s/d +47% |
-
-Run yang meleset besar (`running_4_pocan_15_maret`): 20% waktu coasting menunjukkan akselerasi > 0.1 m/s² padahal motor mati. Penyebabnya bisa turunan atau noise GPS, dan tanpa data kemiringan/IMU tidak ada model yang bisa membedakannya.
-
-**Model arus (`motor_current`, HGB):**
-
-| Target | MAE | R² |
-|---|---|---|
-| current_in | ~0.8 A | ~0.65 |
-| current_motor | ~1.6 A | ~0.65 |
-
-Angkanya terbatas karena untuk duty/erpm yang sama, arus asli bervariasi 4.5–12 A antar run (kemungkinan VESC dalam mode kontrol arus).
-
-**Strategi optimum** (Pocan, `ratio_3300`, syarat rata-rata 6.5 m/s = 23.4 km/h, ASUMSI):
-
-> **Gas ~11 A (≈660 W) saat turun ke 20.7 km/h, lepas di 26.2 km/h.** Burn ~3 s, coast ~21 s.
->
-> | Pembanding | Wh/km |
-> |---|---|
-> | Prediksi strategi optimum | **3.70** |
-> | Run nyata terbaik di konfigurasi yang sama (26 Juli) | 3.88 (terukur) |
-> | Kecepatan konstan | 4.08 (prediksi) |
->
-> Prediksi penghematan hanya **~5%**: tim di Juli sudah mendekati optimum.
-> GA dicek silang dengan grid search (GA ≤ grid). Kurva Wh/km vs syarat kecepatan ada di `strategy.json` → `sensitivity_min_avg_speed`.
-
-**Dashboard `Mobile.html`** (folder induk) sekarang punya bar **STRATEGI**:
-
-- Indikator besar **GAS / LEPAS** dari kecepatan GPS (fallback EKF).
-- Pakai histeresis di antara dua ambang.
-- Ambang bisa diedit dan tersimpan di browser.
-- Jalan langsung di HP, tidak butuh server Python.
-- Setelah menjalankan `python main.py optimize` lagi, salin `v_low_kmh` / `v_high_kmh` dari `reports/strategy.json` ke kolom GAS ≤ / LEPAS ≥.
-
-## API (`python main.py serve`, port 8001)
-
-`POST /predict`, contoh body:
-
-```json
-{"gps_speed_mps": 6.1, "current_in": 8.2, "duty_cycle": 0.6, "input_voltage": 58.5, "erpm": 4200}
-```
-
-- Cukup kirim `gps_speed_mps` untuk mendapat **rekomendasi** `BURN` / `COAST` / `HOLD`.
-- Kalau `duty_cycle`, `input_voltage`, dan `erpm` ikut dikirim, server juga memprediksi arus.
-- Kalau arus terukur ikut dikirim, server juga menghitung residual + flag anomali (ambang = 3 × MAE test).
-- `input_validity_score` = fraksi fitur dalam rentang data latih. **Ini bukan confidence model.**
-- `degraded: true` artinya ada input di luar rentang latih.
-
-Endpoint lain: `GET /health`, `GET /model-info`, `POST /predict/batch`.
-
-`server.js` (folder induk) sudah disesuaikan:
-
-- Mengirim kecepatan GPS (perlu ≥4 satelit), bukan speed VESC.
-- Tidak lagi mengarang duty dari `pzem.current/100`.
-- Event `aiStrategy` sekarang berisi `action`, `message`, `v_low_kmh`, `v_high_kmh`, `target_burn_current_a`, dan `current_anomaly`.
-- **Asumsi:** `gps/speed` (topik MQTT lama) dalam km/h. Firmware JSON baru yang dibaca `Mobile.html` mengirim `speed` dalam **knot**. Cek firmware mana yang dipakai `server.js`, lalu sesuaikan `GPS_SPEED_UNIT` di `server.js`.
-
-## Yang masih dibutuhkan dari tim
-
-1. **Rulebook**: isi `config/competition_rules.yaml` dan `config/track.yaml` (kecepatan rata-rata minimum / batas waktu, panjang lap, jumlah lap), lalu ubah `verified: true`.
-2. **Massa mobil + driver**, supaya efisiensi drivetrain η = M/α bisa dihitung.
-3. **Konfigurasi motor/gear yang sebenarnya** untuk tiap `ratio_*`, supaya bisa diberi nama yang benar dan dicatat di logbook.
-4. **Data IMU/kemiringan.** Firmware baru mengirim IMU via MQTT, tapi kolom IMU di log VESC (SD) masih 0 semua. Kalau CSV dari tombol REC CSV di `Mobile.html` disimpan, data itu bisa dipakai untuk memodelkan tanjakan.
-5. **Uji jalan** strategi di Pocan dengan `ratio_3300`. Bandingkan Wh/km terukur vs 3.88 (run terbaik saat ini).
-
-## Keterbatasan
-
-- Simulator menganggap lintasan datar, tanpa pengereman di tikungan, dan start dari diam sekali.
-- Daya burn dibatasi ke rentang yang pernah teramati (p5–p95 data latih, ~200–600 W). Optimizer tidak mengekstrapolasi.
-- Model `.joblib` terikat versi scikit-learn. Jika versinya diganti, jalankan ulang `python main.py train`.
+1. **Data dari tim:** rulebook, massa mobil+driver, nama gear untuk `ratio_*`, satuan GPS di firmware, latency GPS dan waktu reaksi driver.
+2. **Uji A/B** sesuai `docs/VALIDATION.md` dengan alat ukur energi independen.
+3. **Sensor fusion** GPS + IMU + kecepatan roda (setelah rasio roda tetap), untuk kecepatan yang lebih rapat dari 1 Hz.
+4. **Peta efisiensi motor** (arus/torsi vs rpm), untuk menggantikan model daya konstan dan mengevaluasi batas arus motor.
+5. **Kemiringan lintasan** dari IMU atau altitude GPS, lalu segmentasi lintasan (tikungan, tanjakan).
+6. **Sag tegangan baterai** dan konsumsi aksesori dalam neraca energi.
+7. **MPC / strategi per segmen**: ambang berbeda per bagian lintasan, setelah model segmen tersedia.
